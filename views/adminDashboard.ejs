@@ -1,0 +1,47 @@
+<% title = "Admin Dashboard" %>
+<% style = `<link rel="stylesheet" href="/css/admin.css">` %>
+
+<div class="admin-container">
+    <h1>Admin Dashboard</h1>
+    <div class="stats">
+        <div>Total Users: <%= locals.totalUsers %></div>
+        <div>Total Songs: <%= locals.totalSongs %></div>
+        <div>Total Playlists: <%= locals.totalPlaylists %></div>
+    </div>
+
+    <section class="most-played">
+        <h2>Most Played 5 Songs</h2>
+        <ol>
+            <% if (locals.mostPlayedSongs) { %>
+                <% locals.mostPlayedSongs.forEach(function(song){ %>
+                    <li><%= song.title %> - <%= song.plays %> plays</li>
+                <% }) %>
+             
+            <% } %>
+        </ol>
+    </section>
+
+    <section class="recent-feedback">
+        <h2>Last 10 Feedback</h2>
+        <ul>
+            <% if (locals.recentFeedback) { %>
+                <% locals.recentFeedback.forEach(function(fb){ %>
+                    <li><strong><%= fb.user %>:</strong> <%= fb.message %> (<%= fb.type %>)</li>
+                <% }) %>
+             
+            <% } %>
+        </ul>
+    </section>
+    
+    <section class="recent-songs">
+        <h2>Recently Added Songs</h2>
+        <ul>
+            <% if (locals.recentSongs) { %>
+                <% locals.recentSongs.forEach(function(song){ %>
+                    <li><%= song.title %> by <%= song.artist %> (added <%= song.addedDate %>)</li>
+                <% }) %>
+             
+            <% } %>
+        </ul>
+    </section>
+</div>

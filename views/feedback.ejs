@@ -1,0 +1,32 @@
+<% title = "Feedback" %>
+<% style = `<link rel="stylesheet" href="/css/feedback.css">` %>
+
+<div class="feedback-container">
+    <h1>Submit Feedback</h1>
+    <form action="/feedback" method="post">
+        <label>
+            <input type="radio" name="type" value="error" checked> Error
+        </label>
+        <label>
+            <input type="radio" name="type" value="layout"> Layout Issue
+        </label>
+        <label>
+            <input type="radio" name="type" value="request"> Song Request
+        </label>
+
+        <div class="message">
+            <textarea name="message" rows="5" placeholder="Describe your issue or request"></textarea>
+        </div>
+
+        <button type="submit">Submit</button>
+    </form>
+
+    <% if (submitted && feedbacks) { %>
+        <h2>Your past feedback</h2>
+        <ul>
+            <% feedbacks.forEach(function(fb){ %>
+                <li><strong><%= fb.type %>:</strong> <%= fb.message %> <span class="date">(<%= fb.date %>)</span></li>
+            <% }) %>
+        </ul>
+    <% } %>
+</div>
