@@ -3,17 +3,20 @@
 
 <div class="feedback-container">
     <h1>Submit Feedback</h1>
-    <form action="/feedback" method="post">
-        <label>
-            <input type="radio" name="type" value="error" checked> Error
-        </label>
-        <label>
-            <input type="radio" name="type" value="layout"> Layout Issue
-        </label>
-        <label>
-            <input type="radio" name="type" value="request"> Song Request
-        </label>
-
+    <form action="api/feedback" method="post">
+        Feedback Type : 
+        <div>
+            <label>
+                <input type="radio" name="type" value="Error Report" checked> Error
+            </label>
+            <label>
+                <input type="radio" name="type" value="Layout Issue"> Layout Issue
+            </label>
+            <label>
+                <input type="radio" name="type" value="Song Request"> Song Request
+            </label>
+            
+        </div>
         <div class="message">
             <textarea name="message" rows="5" placeholder="Describe your issue or request"></textarea>
         </div>
@@ -21,11 +24,11 @@
         <button type="submit">Submit</button>
     </form>
 
-    <% if (submitted && feedbacks) { %>
-        <h2>Your past feedback</h2>
+    <% if (locals.feedbacks) { %>
+        <h2>Your past feedback (<%= locals.feedbacks.length %>)</h2>
         <ul>
             <% feedbacks.forEach(function(fb){ %>
-                <li><strong><%= fb.type %>:</strong> <%= fb.message %> <span class="date">(<%= fb.date %>)</span></li>
+                <li><strong><%= fb.type %>:</strong> <%= fb.message %> <span class="date">(<%= new Date(fb.createdAt).toDateString()  %>) – <%= fb.status %></span></li>
             <% }) %>
         </ul>
     <% } %>

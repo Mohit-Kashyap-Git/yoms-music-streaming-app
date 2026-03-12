@@ -1,36 +1,64 @@
-<% title = "User Profile" %>
-<% style = `<link rel="stylesheet" href="/css/profile.css">` %>
+<% title="User Profile" %>
+    <% style=`<link rel="stylesheet" href="/css/profile.css">` %>
 
-<div class="profile-container">
-    <h1><%= user.name %>'s Profile</h1>
+        <div class="profile-container">
+            <h1>
+                Profile Summary
+            </h1>
 
-    <section class="summary">
-        <h2>Profile Summary</h2>
-        <p>Email: <%= user.email %></p>
-        <p>Joined: <%= user.joinedDate %></p>
-    </section>
+            <section class="summary">
+                <h2>User Details</h2>
+                <p>Username: <%= user.username %>
+                </p>
+                <p>Email: <%= user.email %>
+                </p>
+                <p>Joined: <%=new Date(user.createdAt).toGMTString() %>
+                </p>
+            </section>
 
-    <section class="playlists-count">
-        <h2>Playlists Created</h2>
-        <p><%= playlistsCount %></p>
-    </section>
+            <section class="playlists-count">
+                <h2>Playlists Created (<%= locals.playlistsData.length %>)</h2>
+                <p>
+                    <%= locals.playlistsData.join(", ")%>
+                </p>
+            </section> 
 
-    <section class="recently-played">
-        <h2>Recently Played Songs</h2>
-        <ol>
-            <% recentlyPlayed.forEach(function(song){ %>
-                <li><%= song.title %> by <%= song.artist %></li>
-            <% }) %>
-        </ol>
-        <p>Most Played Song: <%= mostPlayedSong.title %> (<%= mostPlayedSong.plays %> plays)</p>
-    </section>
+            <section class=" recently-played">
+                        <h2>Recently Played Songs</h2>
+                        <% if (locals.recentPlayed) { %>
+                            <ol>
 
-    <section class="feedback-history">
-        <h2>Feedback History</h2>
-        <ul>
-            <% feedbackHistory.forEach(function(fb){ %>
-                <li><strong><%= fb.type %>:</strong> <%= fb.message %> <span class="date">(<%= fb.date %>)</span></li>
-            <% }) %>
-        </ul>
-    </section>
-</div>
+                                <% recentPlayed.forEach(function(song){ %>
+                                    <li>
+                                        <%= song %>
+                                    </li>
+                                    <% }) %>
+                            </ol>
+                            <% } %>
+
+                                <% if (locals.mostPlayedSong) { %>
+                                    <p>Most Played : <%= locals.mostPlayedSong.title %> (<%= locals.mostPlayedSong.count
+                                                %> plays)
+                                    </p>
+                                    <% } else { %>
+                                        <p>No song has been played yet.</p>
+                                        <% } %>
+
+            </section>
+
+            <section class="feedback-history">
+                <h2>Feedback History (<%=locals.feedbackHistory.length  %>) </h2>
+                <ul>
+                    <% if (locals.feedbackHistory) { %>
+
+                        <% feedbackHistory.forEach(function(fb){ %>
+                            <li><strong>
+                                    <%= fb.type %>:
+                                </strong>
+                                <%= fb.message %> <span class="date">(<%= fb.status %>)</span>
+                            </li>
+                            <% }) %>
+                                <% } %>
+                </ul>
+            </section>
+        </div>

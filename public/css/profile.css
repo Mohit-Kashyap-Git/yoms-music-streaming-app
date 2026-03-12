@@ -13,7 +13,12 @@ body, html {
   color: #333;
 }
 
-.profile-container h1,
+.profile-container h1{
+  color: white;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
 .profile-container h2 {
   margin-bottom: 0.5rem;
   color: #444;
@@ -23,7 +28,7 @@ section {
   margin-bottom: 1.5rem;
   background: #fafafa;
   padding: 1rem;
-  border-radius: 4px;
+  border-radius: 12px;
 }
 
 section p {

@@ -18,7 +18,7 @@
 
                 <div class="home">
                     <ul class="pointer">
-                        <li id="homeIcon"><img class="invert" src="/svg/home.svg"  alt="home">Home</li>
+                        <li id="homeIcon"><img class="invert" src="/svg/home.svg" alt="home">Home</li>
                     </ul>
                     <ul class="pointer">
                         <!-- give the search button an id so we can hook it -->
@@ -31,21 +31,21 @@
                     <input type="text" id="searchBox" placeholder="Search songs">
                 </div>
 
-                    <div class="libhead">
-                        All Songs
-                    </div>
-                    <div class="songs b2">
-                        <ol>
-                          <!-- <% if (typeof songs !== 'undefined' && songs.length) { %>
+                <div class="libhead" id="curPlaylistName">
+                    All Songs
+                </div>
+                <div class="songs b2">
+                    <ol>
+                        <!-- <% if (typeof songs !== 'undefined' && songs.length) { %>
                             <% songs.forEach(function(song) { %>
                               <li data-url="<%= song.url %>" data-artist="<%= song.artist || '' %>"><%= song.title.split(" ").slice(0,5).join(" ") %></li>
                             <% }); %>
                           <% } %> -->
-                        </ol>
-                    </div>
-                    
-                
-        </div>
+                    </ol>
+                </div>
+
+
+            </div>
 
             <div class="right b1">
 
@@ -60,13 +60,19 @@
                     </div>
 
                     <div class="buttons">
-                        <button id="createPlaylistBtn" title="Create playlist"><img id="addPlaylist" src="/svg/plus.svg" alt="plus svg"></button>
+                        <button id="createPlaylistBtn" title="Create playlist"><img id="addPlaylist" src="/svg/plus.svg"
+                                alt="plus svg"></button>
                         <div class="profileDropdown">
                             <img src="/profile.jpg" alt="profile img" class="profileImg" id="profileBtn">
                             <div class="dropdownMenu" id="dropdownMenu">
                                 <a href="./profile" class="dropdownItem">
                                     <span>👤</span> Profile
                                 </a>
+                                <% if (locals.role==="admin") { %>
+                                    <a href="api/admin" class="dropdownItem">
+                                        <span>🛠</span> Control Panel
+                                    </a>
+                                <% } %>
                                 <a href="./feedback" class="dropdownItem">
                                     <span>🛠</span> Feedback
                                 </a>
@@ -80,11 +86,11 @@
                 </div>
 
                 <div class="heading">
-                    UserName's Playlists
+                    <%= locals.user[0].toUpperCase()+locals.user.slice(1)%>'s Playlists
                 </div>
 
                 <div class="cardContainer">
-                  <!-- <% if (typeof playlists !== 'undefined' && playlists.length) { %>
+                    <!-- <% if (typeof playlists !== 'undefined' && playlists.length) { %>
                     <% playlists.forEach(function(pl) { %>
                       <div class="card">
                         <img class="cover" src="<%= pl.photo || '/images/default-playlist.png' %>" alt="<%= pl.name %> cover">
@@ -94,9 +100,9 @@
                       </div>
                     <% }); %>
                   <% } %> -->
-                  <% if (!locals.playlists.length) { %>
-                   <p>No Playlist created Yet.</p>
-                  <% } %>
+                    <% if (!locals.playlists.length) { %>
+                        <p>No Playlist has been created Yet</p>
+                        <% } %>
                 </div>
 
                 <div class="player">
@@ -120,7 +126,8 @@
                                 <img id="volIcon" class="pointer" src="/svg/volIcon.svg" alt="volIcon svg">
                                 <img id="volMuteIcon" class="pointer" src="/svg/volMuteIcon.svg" alt="volMuteIcon svg">
 
-                                <input type="range" class="pointer" name="" id="songvol" max="1" min="0" step="0.01" value="1">
+                                <input type="range" class="pointer" name="" id="songvol" max="1" min="0" step="0.01"
+                                    value="1">
                             </div>
                             <div class="time">00:00</div>
                         </div>
@@ -135,39 +142,56 @@
 
 
 
-        <!-- playlist modal (create new playlist) -->
-        <div id="playlistModal" class="modal">
-            <div class="modal-content">
-                <span id="closePlaylistModal" class="close-btn">&times;</span>
-                <h2>Create Playlist</h2>
-                <form id="playlistForm">
-                    <div class="form-group">
-                        <label for="playlistName">Playlist Name</label>
-                        <input type="text" id="playlistName" name="name" required />
+            <!-- playlist modal (create new playlist) -->
+            <div id="playlistModal" class="modal">
+                <div class="modal-content">
+                    <div class="modal-head">
+                        <h2>Create New Playlist</h2>
+                        <span id="closePlaylistModal" class="close-btn">&times;</span>
                     </div>
-                    <div class="form-group">
-                        <label for="playlistPhoto">Cover Photo URL</label>
-                        <input type="url" id="playlistPhoto" name="photo" placeholder="https://example.com/image.jpg" />
-                    </div>
-                    <div class="form-group">
-                        <label>Select songs</label>
-                        <div id="songCheckboxes" class="song-list-checkboxes"></div>
-                    </div>
-                    <button type="submit">Create</button>
-                </form>
+                    <form id="playlistForm">
+                        <div class="form-group">
+                            <label for="playlistName">Name : </label>
+                            <input type="text" id="playlistName" name="name" placeholder="Your Playlist Name" autocomplete="off" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="playlistPhoto">Cover Photo : </label>
+                            <!-- <label>
+                                <input type="radio" name="source" value="file" checked>
+                                Upload
+                            </label>
+
+                            <label>
+                                <input type="radio" name="source" value="url">
+                                URL
+                            </label> -->
+                            <div>
+
+                                <!-- <input type="file" id="fileField" name="photoPath" accept="image/*"> -->
+                                <input type="url" id="urlField" name="photo" placeholder="https://example.com/image.jpg" >
+                            </div>
+                                
+                        </div>
+                        <div class="form-group">
+                            <!-- <label>Select songs</label> -->
+                             Select songs
+                            <div id="songCheckboxes" class="song-list-checkboxes"></div>
+                        </div>
+                        <button type="submit">Create</button>
+                    </form>
+                </div>
             </div>
-        </div>
 
-        <!-- expose data to client -->
-        <script>
-            // console.log(songs)
-            // console.log(playlists)
-            console.log("i am from script ejs")
-            // let name = "Mohit Kashyap"
-            let songs = <%- JSON.stringify(songs) %>;
-            let playlists = <%- JSON.stringify(playlists) %>;
-    
-            // console.log(myname);
-        </script>
+            <!-- expose data to client -->
+            <script>
+                // console.log(songs)
+                // console.log(playlists)
+                console.log("i am from script ejs")
+                // let name = "Mohit Kashyap"
+                let songs = <%- JSON.stringify(songs) %>;
+                let playlists = <%- JSON.stringify(playlists) %>;
 
-        <script src="/js/dashboard.js"></script>
+                // console.log(myname);
+            </script>
+
+            <script src="/js/dashboard.js"></script>

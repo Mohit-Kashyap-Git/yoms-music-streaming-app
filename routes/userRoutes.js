@@ -1,46 +1,48 @@
 const express = require('express');
 const router = express.Router();
 const Song = require('../models/Song');
+const User = require('../models/User');
 const Playlist = require('../models/Playlist');
+const Feedback = require('../models/Feedback');
 const {authenticate,authorize} = require('../middleware/authMiddleware')
 
 // landing/dashboard - show all available songs and user's playlists
 router.get('/', authenticate, async (req, res) => {
     try {
         let songs = await Song.find().select('-userPlayCounts -__v');
-        // if no songs in database, fall back to scanning public/audio directory
-        // if (!songs.length) {
-        //     const fs = require('fs');
-        //     const path = require('path');
-        //     const audioDir = path.join(__dirname, '..', 'public', 'audio');
-        //     if (fs.existsSync(audioDir)) {
-        //         const files = fs.readdirSync(audioDir).filter(f => f.endsWith('.mp3'));
-        //         songs = files.map(f => ({
-        //             title: path.basename(f, '.mp3'),
-        //             artist: 'Unknown',
-        //             url: '/audio/' + f,
-        //             // _id: f // use filename as identifier for front‑end when no db
-        //         }));
-        //         console.log(songs)
-        //         await Song.create(songs)
-        //     }
-        // }
+        //
         const playlists = await Playlist.find({ owner: req.user.id }).populate("songs").lean();
-        console.log(playlists)
-        res.render('dashboard', { songs, playlists});
+        const user = await User.findById(req.user.id)
+        // console.log(playlists)
+        res.render('dashboard', { songs, playlists,user:user.username,role:user.role});
     } catch (err) {
         console.error(err);
         res.status(500).send('Server error');
     }
 });
 
-router.get('/profile',authenticate,(req,res)=>{
-    res.render('userProfile')
+router.get('/profile',authenticate,async (req,res)=>{
+    
+    const user = await User.findById(req.user.id)
+    const playlists = await Playlist.find({ owner: req.user.id }).select('name');
+    const playlistsData = playlists.map((p)=>{
+        return p.name;
+    })
+    const mostPlayedSong = await Song.getMostPlayedByUser(req.user.id);
+    const recentPlayed = await Song.getRecentPlayedByUser(req.user.id);
+    const feedbackHistory = await Feedback.find({ user: req.user.id }).select('type message status').lean();
+    // console.log(recentPlayed);
+
+    res.render('userProfile',{user,playlistsData,mostPlayedSong,recentPlayed,feedbackHistory})
 })
 
-router.get('/feedback',authenticate,(req,res)=>{
-    res.render('feedback')
-})
+// send user previous feedbacks
+
+router.get('/feedback',authenticate,async (req,res)=>{
+    
+    const feedbacks = await Feedback.find({ user: req.user.id });
+    res.render('feedback', { feedbacks });
+});
 
 router.get('/logout', authenticate, (req, res) => {
     // clear the same cookie name used by login

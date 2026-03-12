@@ -36,7 +36,8 @@ exports.playSong = async (req, res) => {
   try {
     const song = await Song.findById(req.params.id);
     if (!song) return res.status(404).json({ message: 'Not found' });
-    song.playCount += 1;
+    // song.playCount += 1;
+    await song.incrementPlayCount(req.user.id)
     await song.save();
     // record in history via middleware/controller, omitted
     res.json({ message: 'Playing', song });

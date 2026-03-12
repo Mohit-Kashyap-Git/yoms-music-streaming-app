@@ -14,6 +14,7 @@ const songRoutes = require('./routes/songRoutes');
 const playlistRoutes = require('./routes/playlistRoutes');
 const feedbackRoutes = require('./routes/feedbackRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const updateSongRoute = require('./routes/updateSong');
   
 // require('dotenv').config();
 
@@ -41,7 +42,7 @@ app.use('/api/songs', songRoutes);
 app.use('/api/playlists', playlistRoutes);
 app.use('/api/feedback', feedbackRoutes);
 app.use('/api/admin', adminRoutes);
-
+app.use('/update-songs', updateSongRoute);
 
 // admin dashboard route (example data placeholders)
 // app.get('/admin', (req, res) => {

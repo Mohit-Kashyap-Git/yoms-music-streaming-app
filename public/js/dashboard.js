@@ -15,6 +15,7 @@ function formatTime(seconds) {
 document.getElementById("homeIcon").addEventListener("click", () => {
     // console.log("home clicked")
     populateList(songs)
+    curPlaylistName.innerText="All Songs";
 })
 
 function populateList(filteredSongs) {
@@ -24,7 +25,8 @@ function populateList(filteredSongs) {
     ol.innerHTML = '';
     listData.forEach((song, idx) => {
         const li = document.createElement('li');
-        li.textContent = song.title.split(" ").slice(0, 6).join(' ');
+        // li.textContent = song.title.split(" ").slice(0, 6).join(' ');
+        li.textContent = song.title;
         li.dataset.index = idx;
         li.addEventListener('click', () => {
             currentIndex = curSongs.indexOf(song);
@@ -36,11 +38,24 @@ function populateList(filteredSongs) {
     });
 }
 
-function loadCurrent() {
+async function loadCurrent() {
     const s = curSongs[currentIndex];
+    // console.log("song id ", s._id)
     if (!s) return;
     audio.src = s.url;
-    document.querySelector('.songName').textContent = `${s.title}${s.artist ? ' – ' + s.artist : ''}`;
+    document.querySelector('.songName').textContent = `${s.title.split(" ").length > 7 ? s.title.split(" ").slice(0,8).join(" ")+"...":s.title}${s.artist!="Unknown" ? ' – ' + s.artist : ''}`;
+    try {
+        const res = await fetch(`/api/songs/play/${s._id}`, {
+            method: 'POST'
+        });
+        // if (!res.ok) throw new Error('Failed to create');
+        const response = await res.json();
+        // console.log(response);
+
+    } catch (err) {
+        console.error(err);
+        alert('Unable to update play count');
+    }
 }
 
 function playAudio() {
@@ -97,6 +112,7 @@ document.getElementById('next').addEventListener('click', nextTrack);
 
 // volume
 const volBar = document.getElementById('songvol');
+
 if (volBar) {
     volBar.addEventListener('input', (e) => {
         audio.volume = e.target.value;
@@ -114,6 +130,7 @@ document.body.addEventListener('keydown', (e) => {
 // sidebar toggle
 let a = document.querySelector('.left');
 document.getElementById('ham').addEventListener('click', () => a.classList.add('show'));
+
 document.getElementById('cross').addEventListener('click', () => a.classList.remove('show'));
 
 // search box element in the floating container
@@ -162,21 +179,24 @@ const songCheckboxes = document.getElementById('songCheckboxes');
 function openPlaylistModal() {
     // populate checkboxes
     songCheckboxes.innerHTML = '';
-    curSongs.forEach((s, idx) => {
+    songs.forEach((s, idx) => {
         const id = `song-check-${idx}`;
         const wrapper = document.createElement('div');
         wrapper.className = 'checkbox-item';
         wrapper.innerHTML = `
             <input type="checkbox" id="${id}" value="${s._id}">
-            <label for="${id}">${s.title}${s.artist ? ' – ' + s.artist : ''}</label>
+            <label for="${id}">${s.title}${s.artist!="Unknown" ? ' – ' + s.artist : ''}</label>
         `;
         songCheckboxes.appendChild(wrapper);
     });
-    playlistModal.style.display = 'block';
+    // playlistModal.style.display = 'block';
+    playlistModal.classList.add("active")
+    
 }
 
 function closePlaylistModalFunc() {
-    playlistModal.style.display = 'none';
+    // playlistModal.style.display = 'none';
+    playlistModal.classList.remove("active")
     playlistForm.reset();
 }
 
@@ -203,7 +223,7 @@ playlistForm.addEventListener('submit', async (e) => {
         });
         if (!res.ok) throw new Error('Failed to create');
         const playlist = await res.json();
-        console.log(playlist);
+        // console.log(playlist);
         // window.PLAYLISTS.push(playlist);
         // populatePlaylists();
         location.reload()
@@ -214,6 +234,8 @@ playlistForm.addEventListener('submit', async (e) => {
     }
 });
 
+const curPlaylistName = document.getElementById("curPlaylistName");
+
 // render playlists
 function populatePlaylists() {
     if (playlists.length) {
@@ -223,12 +245,16 @@ function populatePlaylists() {
             const card = document.createElement('div');
             card.className = 'card';
             card.innerHTML = `
-            <img class="cover" src="${pl.photo || '/images/default-playlist.png'}" alt="${pl.name} cover">
+            <img class="cover" src="${pl.photo}" alt="${pl.name} cover">
+            <img class="svg"  src="/svg/cardplay.svg" alt="playIcon">
             <div class="cardtext">
                 <div class="main">${pl.name}</div>
             </div>
         `;
-            card.addEventListener('click', () => { populateList(pl.songs) })
+            card.addEventListener('click', () => {
+                populateList(pl.songs)
+                curPlaylistName.innerText=pl.name;
+            })
             container.appendChild(card);
         });
     }
@@ -249,3 +275,23 @@ document.addEventListener("click", function () {
     dropdownMenu.classList.remove("active")
 
 });
+
+const radios = document.querySelectorAll('input[name="source"]');
+const fileField = document.getElementById("fileField");
+const urlField = document.getElementById("urlField");
+
+radios.forEach(radio => {
+  radio.addEventListener("change", () => {
+    if (radio.value === "file" && radio.checked) {
+      fileField.style.display = "block";
+      urlField.style.display = "none";
+    }
+
+    if (radio.value === "url" && radio.checked) {
+      fileField.style.display = "none";
+      urlField.style.display = "block";
+    }
+  });
+});
+
+
