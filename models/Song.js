@@ -15,14 +15,14 @@ const songSchema = new mongoose.Schema({
       updatedAt: { type: Date, default: Date.now }
     },
   ],
-  },
+},
   {
     timestamps: true, // adds createdAt and updatedAt fields
   }
 );
 
 
-
+//checkout this later use???
 // virtual to compute the total play count from per‑user records (falls back to playCount if empty)
 songSchema.virtual('totalPlayCount').get(function () {
   if (this.userPlayCounts && this.userPlayCounts.length) {
@@ -30,6 +30,7 @@ songSchema.virtual('totalPlayCount').get(function () {
   }
   return this.playCount;
 });
+
 
 // instance method to increment play counts for a given user
 songSchema.methods.incrementPlayCount = async function (userId) {
@@ -55,13 +56,13 @@ songSchema.methods.getUserPlayCount = function (userId) {
 
 // static method to find the most played song by a user
 songSchema.statics.getMostPlayedByUser = async function (userId) {
-  try{
+  try {
     const songs = await this.find({ 'userPlayCounts.user': userId })
-    .sort({ 'userPlayCounts.count': -1 })
-    .limit(1);
+      .sort({ 'userPlayCounts.count': -1 })
+      .limit(1);
     const userRecord = songs[0].userPlayCounts.find((p) => p.user.equals(userId));
     return songs.length > 0 ? { "title": songs[0].title, "count": userRecord.count } : null;
-  }catch(err){
+  } catch (err) {
     console.error('Error fetching most played song (no song played yet):', err.message);
     return null;
   }

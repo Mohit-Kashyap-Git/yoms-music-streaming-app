@@ -1,7 +1,7 @@
 /* feedback.css - styles for feedback page */
 
 /* use consistent font */
-body, html {
+body{
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 

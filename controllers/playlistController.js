@@ -1,20 +1,50 @@
 const Playlist = require('../models/Playlist');
 const Song = require('../models/Song');
 
+
 exports.createPlaylist = async (req, res) => {
   try {
-    // sanitize song list: only include ids that exist in Song collection
-    if (req.body.songs && Array.isArray(req.body.songs)) {
-      const valid = await Song.find({ _id: { $in: req.body.songs } }).distinct('_id');
-      req.body.songs = valid;
+    // parse songs input from form data (could be JSON string or array)
+    let songs = [];
+    if (req.body.songs) {
+      if (Array.isArray(req.body.songs)) {
+        songs = req.body.songs;
+      } else if (typeof req.body.songs === 'string') {
+        try {
+          songs = JSON.parse(req.body.songs);
+        } catch (parseErr) {
+          songs = [req.body.songs];
+        }
+      }
     }
 
+    // sanitize song list: only include ids that exist in Song collection
+    if (songs.length) {
+      const valid = await Song.find({ _id: { $in: songs } }).distinct('_id');
+      songs = valid;
+    }
+
+    // file input wins first, url next, default last
+    let photo = '/playlistImg/default.jpg';
+    if (req.file && req.file.filename) {
+      photo = `/playlistImg/${req.file.filename}`;
+    } else if (req.body.imageUrl && req.body.imageUrl.trim()) {
+      photo = req.body.imageUrl.trim();
+    }
+
+    console.log('createPlaylist body:', req.body, 'file:', req.file, 'photo:', photo);
+
     const playlist = await Playlist.create({
-      ...req.body,
+      name: req.body.name,
+      photo,
+      songs,
       owner: req.user.id,
     });
+
+    console.log('Created playlist:', playlist);
     res.status(201).json(playlist);
   } catch (err) {
+    console.error('createPlaylist error', err);
     res.status(400).json({ error: err.message });
   }
 };

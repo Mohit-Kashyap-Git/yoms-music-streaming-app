@@ -222,6 +222,18 @@ body {
     background: #333;
     color: #fff;
 }
+.modal-content input[type="url"] {
+   width: 50%;
+    padding:4px;
+    border: 1px solid #555;
+    border-radius: 6px;
+    background: #333;
+    color: #fff;
+}
+
+.modal-content div{
+    margin: 6px;
+}
 
 .modal-content button {
     padding: 8px 16px;
@@ -239,7 +251,7 @@ body {
 }
 
 #songCheckboxes{
-    font-size: smaller;
+    font-size: 15px;
     margin: 4px;
 }
 

@@ -149,26 +149,27 @@
                         <h2>Create New Playlist</h2>
                         <span id="closePlaylistModal" class="close-btn">&times;</span>
                     </div>
+
                     <form id="playlistForm">
                         <div class="form-group">
                             <label for="playlistName">Name : </label>
                             <input type="text" id="playlistName" name="name" placeholder="Your Playlist Name" autocomplete="off" required />
                         </div>
                         <div class="form-group">
-                            <label for="playlistPhoto">Cover Photo : </label>
-                            <!-- <label>
+                           Cover Photo :
+                            <label>
                                 <input type="radio" name="source" value="file" checked>
                                 Upload
                             </label>
 
                             <label>
-                                <input type="radio" name="source" value="url">
+                                <input type="radio" name="source" value="url"  >
                                 URL
-                            </label> -->
-                            <div>
+                            </label>
 
-                                <!-- <input type="file" id="fileField" name="photoPath" accept="image/*"> -->
-                                <input type="url" id="urlField" name="photo" placeholder="https://example.com/image.jpg" >
+                            <div>
+                                <input type="file" id="fileField" name="imageFile" accept="image/*">
+                                <input type="url" id="urlField" name="imageUrl" placeholder="https://example.com/coverImage.jpg" style="display: none;">
                             </div>
                                 
                         </div>

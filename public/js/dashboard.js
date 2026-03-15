@@ -15,7 +15,8 @@ function formatTime(seconds) {
 document.getElementById("homeIcon").addEventListener("click", () => {
     // console.log("home clicked")
     populateList(songs)
-    curPlaylistName.innerText="All Songs";
+    curPlaylistName.innerText = "All Songs";
+     searchBox.value = '';
 })
 
 function populateList(filteredSongs) {
@@ -43,7 +44,7 @@ async function loadCurrent() {
     // console.log("song id ", s._id)
     if (!s) return;
     audio.src = s.url;
-    document.querySelector('.songName').textContent = `${s.title.split(" ").length > 7 ? s.title.split(" ").slice(0,8).join(" ")+"...":s.title}${s.artist!="Unknown" ? ' – ' + s.artist : ''}`;
+    document.querySelector('.songName').textContent = `${s.title.split(" ").length > 7 ? s.title.split(" ").slice(0, 8).join(" ") + "..." : s.title}${s.artist != "Unknown" ? ' – ' + s.artist : ''}`;
     try {
         const res = await fetch(`/api/songs/play/${s._id}`, {
             method: 'POST'
@@ -156,9 +157,19 @@ if (searchIcon && searchContainer) {
 
 if (searchBox) {
     searchBox.addEventListener('input', (e) => {
+        populateList(curSongs);
         const term = e.target.value.toLowerCase();
-        const filtered = curSongs.filter(s => s.title.toLowerCase().includes(term) || (s.artist || '').toLowerCase().includes(term));
-        populateList(filtered);
+        // const filtered = curSongs.filter(s => s.title.toLowerCase().includes(term));
+        // populateList(filtered);
+        const items = document.querySelectorAll('.songs ol li');
+        items.forEach((item, idx) => {
+            const text = item.textContent.toLowerCase();
+            if (text.includes(term)) {
+                item.style.display = '';
+            } else {
+                item.style.display = 'none';
+            }
+        });
     });
     // optionally close when pressing escape
     searchBox.addEventListener('keydown', (e) => {
@@ -185,13 +196,13 @@ function openPlaylistModal() {
         wrapper.className = 'checkbox-item';
         wrapper.innerHTML = `
             <input type="checkbox" id="${id}" value="${s._id}">
-            <label for="${id}">${s.title}${s.artist!="Unknown" ? ' – ' + s.artist : ''}</label>
+            <label for="${id}">${s.title}${s.artist != "Unknown" ? ' – ' + s.artist : ''}</label>
         `;
         songCheckboxes.appendChild(wrapper);
     });
     // playlistModal.style.display = 'block';
     playlistModal.classList.add("active")
-    
+
 }
 
 function closePlaylistModalFunc() {
@@ -209,28 +220,55 @@ window.addEventListener('click', (e) => {
 playlistForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const formData = new FormData(playlistForm);
-    const name = formData.get('name');
-    const photo = formData.get('photo') || '/playlistImg/default.jpg';
+    const source = formData.get('source');
     const selected = [];
     songCheckboxes.querySelectorAll('input[type="checkbox"]:checked').forEach(cb => {
         selected.push(cb.value);
     });
+
+    // normalize songs as array
+    formData.set('songs', JSON.stringify(selected));
+
+    // If user selected URL mode and no URL was provided, clear to let backend default.
+    if (source === 'url') {
+        const urlValue = formData.get('imageUrl');
+        if (!urlValue || !urlValue.trim()) {
+            formData.delete('imageUrl');
+        }
+    }
+
+    // If user selected file mode but no file selected, remove empty file entry.
+    if (source === 'file') {
+        const fileInput = document.getElementById('fileField');
+        if (!fileInput.files || fileInput.files.length === 0) {
+            formData.delete('imageFile');
+        }
+        // make sure imageUrl isn't sent in file mode
+        formData.delete('imageUrl');
+    }
+
+    // ensure name exists
+    const name = formData.get('name');
+    if (!name || !name.trim()) {
+        return alert('Playlist name is required');
+    }
+
     try {
         const res = await fetch('/api/playlists', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name, photo, songs: selected }),
+            body: formData
         });
-        if (!res.ok) throw new Error('Failed to create');
+        if (!res.ok) {
+            const errorText = await res.text();
+            throw new Error(errorText || 'Failed to create playlist');
+        }
         const playlist = await res.json();
-        // console.log(playlist);
-        // window.PLAYLISTS.push(playlist);
-        // populatePlaylists();
-        location.reload()
+        console.log('response', playlist);
         closePlaylistModalFunc();
+        location.reload();
     } catch (err) {
         console.error(err);
-        alert('Unable to create playlist');
+        alert('Unable to create playlist. ' + (err.message || '')); 
     }
 });
 
@@ -253,7 +291,8 @@ function populatePlaylists() {
         `;
             card.addEventListener('click', () => {
                 populateList(pl.songs)
-                curPlaylistName.innerText=pl.name;
+                curPlaylistName.innerText = pl.name;
+                 searchBox.value = '';
             })
             container.appendChild(card);
         });
@@ -281,17 +320,17 @@ const fileField = document.getElementById("fileField");
 const urlField = document.getElementById("urlField");
 
 radios.forEach(radio => {
-  radio.addEventListener("change", () => {
-    if (radio.value === "file" && radio.checked) {
-      fileField.style.display = "block";
-      urlField.style.display = "none";
-    }
+    radio.addEventListener("change", () => {
+        if (radio.value === "file" && radio.checked) {
+            fileField.style.display = "block";
+            urlField.style.display = "none";
+        }
 
-    if (radio.value === "url" && radio.checked) {
-      fileField.style.display = "none";
-      urlField.style.display = "block";
-    }
-  });
+        if (radio.value === "url" && radio.checked) {
+            fileField.style.display = "none";
+            urlField.style.display = "block";
+        }
+    });
 });
 
 

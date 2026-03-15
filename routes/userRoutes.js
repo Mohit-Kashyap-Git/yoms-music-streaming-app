@@ -9,12 +9,12 @@ const {authenticate,authorize} = require('../middleware/authMiddleware')
 // landing/dashboard - show all available songs and user's playlists
 router.get('/', authenticate, async (req, res) => {
     try {
-        let songs = await Song.find().select('-userPlayCounts -__v');
+        let songs = await Song.find().select('-userPlayCounts -__v -createdAt -playCount -updatedAt');
         //
         const playlists = await Playlist.find({ owner: req.user.id }).populate("songs").lean();
         const user = await User.findById(req.user.id)
         // console.log(playlists)
-        res.render('dashboard', { songs, playlists,user:user.username,role:user.role});
+        res.render('dashboard', { songs, playlists, user:user.username, role:user.role});
     } catch (err) {
         console.error(err);
         res.status(500).send('Server error');

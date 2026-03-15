@@ -10,11 +10,11 @@
     </div>
 
     <section class="most-played">
-        <h2>Most Played 5 Songs</h2>
+        <h2>Most Played Songs (<%= locals.mostPlayedSongs.length %>)</h2>
         <ol>
             <% if (locals.mostPlayedSongs) { %>
                 <% locals.mostPlayedSongs.forEach(function(song){ %>
-                    <li><%= song.title %> - <%= song.plays %> plays</li>
+                    <li><%= song.title %> - <%= song.playCount %> plays</li>
                 <% }) %>
              
             <% } %>
@@ -22,11 +22,12 @@
     </section>
 
     <section class="recent-feedback">
-        <h2>Last 10 Feedback</h2>
+        <h2>Recent Feedback (<%= locals.recentFeedback.length%>)</h2>
         <ul>
             <% if (locals.recentFeedback) { %>
                 <% locals.recentFeedback.forEach(function(fb){ %>
-                    <li><strong><%= fb.user %>:</strong> <%= fb.message %> (<%= fb.type %>)</li>
+                    <li><strong>By <%= fb.user.username %> (<%= fb.user.email %>) :</strong>
+                        <p><strong>query: </strong> <%= fb.message %> (<%= fb.type %>)  - <%= fb.status %> - <%= new Date(fb.createdAt).toLocaleDateString() %></p> </li>
                 <% }) %>
              
             <% } %>
@@ -38,7 +39,7 @@
         <ul>
             <% if (locals.recentSongs) { %>
                 <% locals.recentSongs.forEach(function(song){ %>
-                    <li><%= song.title %> by <%= song.artist %> (added <%= song.addedDate %>)</li>
+                    <li><%= song.title %> <%= song.artist!="Unknown"?"by "+song.artist:"" %> ( <%= new Date(song.createdAt).toLocaleDateString() %> )</li>
                 <% }) %>
              
             <% } %>

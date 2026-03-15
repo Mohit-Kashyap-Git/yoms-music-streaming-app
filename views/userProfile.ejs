@@ -20,6 +20,9 @@
                 <h2>Playlists Created (<%= locals.playlistsData.length %>)</h2>
                 <p>
                     <%= locals.playlistsData.join(", ")%>
+                    <% locals.playlistsData.forEach(pl => { %>
+                        <button><%= pl %></button>
+                    <% }) %>
                 </p>
             </section> 
 
