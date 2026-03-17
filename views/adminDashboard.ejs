@@ -1,48 +1,246 @@
-<% title = "Admin Dashboard" %>
-<% style = `<link rel="stylesheet" href="/css/admin.css">` %>
+<% title="Admin Dashboard" %>
+  <% style=`<link rel="stylesheet" href="/css/admin.css">` %>
 
-<div class="admin-container">
-    <h1>Admin Dashboard</h1>
-    <div class="stats">
-        <div>Total Users: <%= locals.totalUsers %></div>
-        <div>Total Songs: <%= locals.totalSongs %></div>
-        <div>Total Playlists: <%= locals.totalPlaylists %></div>
-    </div>
+    <div class="admin-container">
+      <h1>Admin Dashboard</h1>
+      <div class="stats">
+        <div id="usersStat" class="stat-item" data-type="users">Total Users: <span id="countUsers">
+            <%= locals.totalUsers %>
+          </span></div>
+        <div id="songsStat" class="stat-item" data-type="songs">Total Songs: <span id="countSongs">
+            <%= locals.totalSongs %>
+          </span></div>
+        <div id="playlistsStat" class="stat-item" data-type="playlists">Total Playlists: <span id="countPlaylists">
+            <%= locals.totalPlaylists %>
+          </span></div>
+      </div>
 
-    <section class="most-played">
+      <section class="most-played">
         <h2>Most Played Songs (<%= locals.mostPlayedSongs.length %>)</h2>
         <ol>
-            <% if (locals.mostPlayedSongs) { %>
-                <% locals.mostPlayedSongs.forEach(function(song){ %>
-                    <li><%= song.title %> - <%= song.playCount %> plays</li>
-                <% }) %>
-             
-            <% } %>
+          <% if (locals.mostPlayedSongs) { %>
+            <% locals.mostPlayedSongs.forEach(function(song){ %>
+              <li>
+                <%= song.title %> - <%= song.playCount %> plays
+              </li>
+              <% }) %>
+                <% } %>
         </ol>
-    </section>
+      </section>
 
-    <section class="recent-feedback">
-        <h2>Recent Feedback (<%= locals.recentFeedback.length%>)</h2>
-        <ul>
-            <% if (locals.recentFeedback) { %>
-                <% locals.recentFeedback.forEach(function(fb){ %>
-                    <li><strong>By <%= fb.user.username %> (<%= fb.user.email %>) :</strong>
-                        <p><strong>query: </strong> <%= fb.message %> (<%= fb.type %>)  - <%= fb.status %> - <%= new Date(fb.createdAt).toLocaleDateString() %></p> </li>
-                <% }) %>
-             
-            <% } %>
+      <section class="recent-feedback" id="feedbackSection">
+        <h2>Recent Feedback (<%= locals.recentFeedback.length %>)</h2>
+        <ul id="feedbackList">
+          <% if (locals.recentFeedback) { %>
+            <% locals.recentFeedback.forEach(function(fb){ %>
+              <li data-feedback-id="<%= fb._id %>">
+                <strong>By <%= fb.user.username %> (<%= fb.user.email %>) :</strong>
+                <select class="feedback-status">
+                  <option value="Pending" <%=fb.status==='Pending' ? 'selected' : '' %>>Pending</option>
+                  <option value="Processing" <%=fb.status==='Processing' ? 'selected' : '' %>>Processing</option>
+                  <option value="Solved" <%=fb.status==='Solved' ? 'selected' : '' %>>Solved</option>
+                </select>
+                <button class="delete-feedback">Delete</button>
+                <p>
+                  <strong>Query:</strong>
+                  <%= fb.message %> (<%= fb.type %>)
+                      - <span class="status-value">
+                        <%= fb.status %>
+                      </span>
+                      - <%= new Date(fb.createdAt).toLocaleDateString() %>
+
+
+                </p>
+              </li>
+              <% }) %>
+                <% } %>
         </ul>
-    </section>
-    
-    <section class="recent-songs">
+      </section>
+
+      <section class="recent-songs">
         <h2>Recently Added Songs</h2>
-        <ul>
-            <% if (locals.recentSongs) { %>
-                <% locals.recentSongs.forEach(function(song){ %>
-                    <li><%= song.title %> <%= song.artist!="Unknown"?"by "+song.artist:"" %> ( <%= new Date(song.createdAt).toLocaleDateString() %> )</li>
-                <% }) %>
-             
-            <% } %>
+        <ul id="recentSongsList">
+          <% if (locals.recentSongs) { %>
+            <% locals.recentSongs.forEach(function(song){ %>
+              <li>
+                <%= song.title %>
+                  <%= song.artist !="Unknown" ? "by " + song.artist : "" %> ( <%= new
+                      Date(song.createdAt).toLocaleDateString() %> )
+              </li>
+              <% }) %>
+                <% } %>
         </ul>
-    </section>
-</div>
+      </section>
+
+
+      <section class="song-manager">
+        <h2>Song Management</h2>
+        <div class="dash-actions">
+          <button id="openAddSong" type="button">+ Add Song</button>
+        </div>
+        <div id="songTableContainer"></div>
+      </section>
+    </div>
+
+    <div id="detailModal" class="modal hidden">
+      <div class="modal-content">
+        <button class="close-btn" id="closeModal">✕</button>
+        <div id="detailContent"></div>
+      </div>
+    </div>
+
+    <div id="addSongModal" class="modal hidden">
+      <div class="modal-content">
+        <button class="close-btn" id="closeAddSong">✕</button>
+        <h3 style="text-align: center;margin-bottom: 10px;">Add New Song</h3>
+        <form id="addSongForm">
+          <div><label>Title : <input type="text" name="title" required></label></div>
+          <div><label>Artist : <input name="artist"></label></div>
+          <div><label>Song : <input type="file" name="audioFile" accept="audio/*" required></label></div>
+          <button type="submit" style="margin: auto;" class="addSongBtn">Create Song</button>
+        </form>
+      </div>
+    </div>
+
+
+
+    <script>
+      const showModal = (html) => {
+        const modal = document.getElementById('detailModal');
+        document.getElementById('detailContent').innerHTML = html;
+        modal.classList.remove('hidden');
+      };
+      const closeModal = () => document.getElementById('detailModal').classList.add('hidden');
+      const closeAddSong = () => document.getElementById('addSongModal').classList.add('hidden');
+
+      const formatDate = (date) => new Date(date).toLocaleString();
+
+      const fetchAndRenderSongs = async () => {
+        const res = await fetch('/api/admin/songs');
+        if (!res.ok) return;
+        const songs = await res.json();
+        const container = document.getElementById('songTableContainer');
+        if (!songs.length) {
+          container.innerHTML = '<p>No songs found.</p>';
+          return;
+        }
+        container.innerHTML = `
+    <table class="song-table">
+      <thead><tr><th>Title</th><th>Artist</th><th>Play Count</th><th>Created</th><th>Updated</th><th>Actions</th></tr></thead>
+      <tbody>${songs.map(song => `<tr data-id="${song._id}">
+            <td>${song.title}</td>
+            <td>${song.artist || 'Unknown'}</td>
+            <td>${song.playCount || 0}</td>
+            <td>${formatDate(song.createdAt)}</td>
+            <td>${formatDate(song.updatedAt)}</td>
+            <td class="flexCenter">
+              <button class="update-song">Update</button>
+              <button class="delete-song">Delete</button>
+            </td>
+          </tr>`).join('')}</tbody>
+    </table>
+  `;
+        container.querySelectorAll('.delete-song').forEach(btn => {
+          btn.addEventListener('click', async (ev) => {
+            const row = ev.target.closest('tr');
+            const id = row.dataset.id;
+            if (!confirm('Delete this song?')) return;
+            const d = await fetch(`/api/songs/${id}`, { method: 'DELETE' });
+            if (d.ok) {
+              row.remove();
+            }
+          });
+        });
+        container.querySelectorAll('.update-song').forEach(btn => {
+          btn.addEventListener('click', async (ev) => {
+            const row = ev.target.closest('tr');
+            const id = row.dataset.id;
+            const title = prompt('New title', row.children[0].innerText);
+            const artist = prompt('New artist', row.children[1].innerText);
+            if (!title) return;
+            await fetch(`/api/songs/${id}`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ title, artist }),
+            });
+            fetchAndRenderSongs();
+          });
+        });
+      };
+
+      const openDetailFromType = async (type) => {
+        if (type === 'users') {
+          const res = await fetch('/api/admin/users');
+          const list = await res.json();
+          showModal(`<h3>Users (${list.length})</h3>${list.map(u => `<div class="info-card"><strong>username : ${u.username}</strong><br>email : ${u.email}<br>Joined: ${formatDate(u.createdAt)}</div>`).join('')}`);
+        } else if (type === 'playlists') {
+          const res = await fetch('/api/admin/playlists');
+          const list = await res.json();
+          showModal(`<h3>Playlists (${list.length})</h3>${list.map(p => `<div class="info-card"><strong>${p.name}</strong><br>Owner: ${p.owner?.username || 'N/A'} (${p.owner?.email || ''})<br>Created: ${formatDate(p.createdAt)}<br>Songs:<ul>${(p.songs || []).map(s => `<li>${s.title} (${s.playCount || 0} plays)</li>`).join('')}</ul></div>`).join('')}`);
+        } else if (type === 'songs') {
+          const res = await fetch('/api/admin/songs');
+          const list = await res.json();
+          showModal(`<h3>Songs (${list.length})</h3><table><thead><tr><th>Title</th><th>Created</th><th>Updated</th></tr></thead><tbody>${list.map(s => `<tr><td>${s.title} (${s.playCount || 0})</td><td>${formatDate(s.createdAt)}</td><td>${formatDate(s.updatedAt)}</td></tr>`).join('')}</tbody></table>`);
+        }
+      };
+
+      document.getElementById('usersStat')?.addEventListener('click', () => openDetailFromType('users'));
+      document.getElementById('playlistsStat')?.addEventListener('click', () => openDetailFromType('playlists'));
+      document.getElementById('songsStat')?.addEventListener('click', () => openDetailFromType('songs'));
+      document.getElementById('closeModal')?.addEventListener('click', closeModal);
+      document.getElementById('closeAddSong')?.addEventListener('click', closeAddSong);
+      document.getElementById('openAddSong')?.addEventListener('click', () => document.getElementById('addSongModal').classList.remove('hidden'));
+
+
+      document.getElementById('addSongForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        // const data = Object.fromEntries(new FormData(e.target).entries());
+        const data = new FormData(e.target)
+        for (const [key, value] of data.entries()) {
+          console.log(key,value);
+        }
+        // return;
+        const res = await fetch('/api/songs', {
+          method: 'POST',
+          body: data
+        });
+        if (res.ok) {
+          alert('Song added');
+          e.target.reset()
+          closeAddSong();
+          fetchAndRenderSongs();
+        } else {
+          const body = await res.json();
+          alert('Failed: ' + (body.error || 'unknown'));
+        }
+      });
+
+      // feedback controls
+      const feedbackList = document.getElementById('feedbackList');
+      feedbackList?.addEventListener('change', async (ev) => {
+        if (ev.target.classList.contains('feedback-status')) {
+          const li = ev.target.closest('li');
+          const id = li.dataset.feedbackId;
+          const status = ev.target.value;
+          const result = await fetch(`/api/admin/feedback/${id}/status`, {
+            method: 'PUT', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status })
+          });
+          if (result.ok) {
+            li.querySelector('.status-value').innerText = status;
+          }
+        }
+      });
+
+      feedbackList?.addEventListener('click', async (ev) => {
+        if (ev.target.classList.contains('delete-feedback')) {
+          const li = ev.target.closest('li');
+          const id = li.dataset.feedbackId;
+          if (!confirm('Delete this feedback?')) return;
+          const deleted = await fetch(`/api/feedback/${id}`, { method: 'DELETE' });
+          if (deleted.ok) li.remove();
+        }
+      });
+
+      fetchAndRenderSongs();
+    </script>

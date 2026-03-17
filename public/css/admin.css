@@ -17,10 +17,10 @@ html {
   border-radius: 12px;
 }
 
-.admin-container h1{
-margin-bottom: 1.5rem;
-color: #f7f7f7;
-text-align: center;
+.admin-container h1 {
+  margin-bottom: 1.5rem;
+  color: #f7f7f7;
+  text-align: center;
 }
 
 .admin-container h2 {
@@ -47,8 +47,8 @@ text-align: center;
 }
 
 .stats>div:hover {
-  transform:scale(102%);
-  
+  transform: scale(102%);
+
 }
 
 section {
@@ -63,4 +63,142 @@ section ul {
 
 section li {
   margin-bottom: 0.5rem;
+}
+
+.stat-item {
+  cursor: pointer;
+  border: 1px solid #ddd;
+  background: #fff;
+}
+
+.dash-actions {
+  margin-bottom: 1rem;
+}
+
+.dash-actions button,
+.delete-feedback,.addSongBtn {
+  border: 1px solid #444;
+  border-radius: 4px;
+  background: #1a73e8;
+  color: white;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+.feedback-controls {
+  margin-top: 6px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.feedback-status {
+  padding: 2px 6px;
+  color: white;
+  background-color: rgba(61, 61, 61, 0.863);
+}
+
+.song-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.8rem;
+}
+
+.song-table th,
+.song-table td {
+  border: 1px solid #bbb;
+  padding: 6px 8px;
+  text-align: left;
+}
+td,th {
+  border: 1px solid #bbb;
+  padding: 6px 8px;
+  text-align: left;
+}
+
+.song-table button {
+  background: #f06449;
+  border: none;
+  color: white;
+  margin-right: 4px;
+  padding: 4px 8px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: grid;
+  place-items: center;
+  z-index: 200;
+  transition: all 0.3s ease;
+  opacity:1;
+  visibility: visible;
+}
+
+.modal.hidden {
+ 
+  transform: translateY(-10px);
+    opacity: 0;
+    visibility: hidden;
+}
+
+.modal-content {
+  background: #fff;
+  /* width: min(880px, 95vw); */
+  max-height: 85vh;
+  overflow: auto;
+  border-radius: 8px;
+  padding: 16px;
+  position: relative;
+  color:black;
+}
+
+.close-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  border: none;
+  background: #3d3d3d;
+  color: #fff;
+  padding: 4px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.info-card {
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  margin:8px 0;
+  padding: 8px;
+  font-size: 14px;
+}
+
+.info-card li{
+  list-style-position: inside;
+  font-size: smaller;
+}
+#detailContent table{
+  font-size: 14px;
+  margin: 10px 0;
+}
+
+#addSongForm{
+  width: 280px;
+    height: 30vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: start;
+    gap: 10px;
+}
+
+.flexCenter {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap:4px
 }

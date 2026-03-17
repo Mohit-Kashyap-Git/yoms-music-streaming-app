@@ -21,20 +21,17 @@ router.get('/', authenticate, async (req, res) => {
     }
 });
 
-router.get('/profile',authenticate,async (req,res)=>{
-    
-    const user = await User.findById(req.user.id)
-    const playlists = await Playlist.find({ owner: req.user.id }).select('name');
-    const playlistsData = playlists.map((p)=>{
-        return p.name;
-    })
+router.get('/profile', authenticate, async (req, res) => {
+    const user = await User.findById(req.user.id);
+    const playlists = await Playlist.find({ owner: req.user.id }).populate('songs').lean();
+    const playlistsData = playlists.map((p) => p.name);
+    const allSongs = await Song.find().select('title artist').lean();
     const mostPlayedSong = await Song.getMostPlayedByUser(req.user.id);
     const recentPlayed = await Song.getRecentPlayedByUser(req.user.id);
     const feedbackHistory = await Feedback.find({ user: req.user.id }).select('type message status').lean();
-    // console.log(recentPlayed);
 
-    res.render('userProfile',{user,playlistsData,mostPlayedSong,recentPlayed,feedbackHistory})
-})
+    res.render('userProfile', { user, playlistsData, playlists, allSongs, mostPlayedSong, recentPlayed, feedbackHistory });
+});
 
 // send user previous feedbacks
 

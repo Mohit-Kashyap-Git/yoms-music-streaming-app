@@ -16,7 +16,7 @@ document.getElementById("homeIcon").addEventListener("click", () => {
     // console.log("home clicked")
     populateList(songs)
     curPlaylistName.innerText = "All Songs";
-     searchBox.value = '';
+    searchBox.value = '';
 })
 
 function populateList(filteredSongs) {
@@ -122,17 +122,18 @@ if (volBar) {
 
 // keyboard space toggle
 document.body.addEventListener('keydown', (e) => {
-    if (e.code === 'Space' && audio.src) {
+    const tag = e.target.tagName;
+    if (e.code === 'Space' && audio.src && tag === "BODY") {
         e.preventDefault();
         if (audio.paused) playAudio(); else pauseAudio();
     }
 });
 
 // sidebar toggle
-let a = document.querySelector('.left');
-document.getElementById('ham').addEventListener('click', () => a.classList.add('show'));
+let left = document.querySelector('.left');
+document.getElementById('ham').addEventListener('click', () => left.classList.add('show'));
 
-document.getElementById('cross').addEventListener('click', () => a.classList.remove('show'));
+document.getElementById('cross').addEventListener('click', () => left.classList.remove('show'));
 
 // search box element in the floating container
 const searchBox = document.getElementById('searchBox');
@@ -179,6 +180,13 @@ if (searchBox) {
         }
     });
 }
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 's' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+        left.classList.toggle('show');
+    }
+});
+
 
 // playlist creation modal
 const playlistModal = document.getElementById('playlistModal');
@@ -265,11 +273,11 @@ playlistForm.addEventListener('submit', async (e) => {
         const playlist = await res.json();
         console.log('response', playlist);
         closePlaylistModalFunc();
-        location.reload();
     } catch (err) {
         console.error(err);
-        alert('Unable to create playlist. ' + (err.message || '')); 
+        alert('Unable to create playlist. ' + (err.message || ''));
     }
+    populatePlaylists()
 });
 
 const curPlaylistName = document.getElementById("curPlaylistName");
@@ -292,7 +300,7 @@ function populatePlaylists() {
             card.addEventListener('click', () => {
                 populateList(pl.songs)
                 curPlaylistName.innerText = pl.name;
-                 searchBox.value = '';
+                searchBox.value = '';
             })
             container.appendChild(card);
         });

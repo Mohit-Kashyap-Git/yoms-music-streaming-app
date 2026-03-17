@@ -253,6 +253,9 @@ body {
 #songCheckboxes{
     font-size: 15px;
     margin: 4px;
+    height: 120px;
+    overflow: auto;
+    
 }
 
 #playlistForm{
@@ -273,6 +276,7 @@ body {
     width: 160px;
     padding: 6px;
     position: relative;
+    cursor:pointer;
 }
 
 .card img {
@@ -381,6 +385,7 @@ body {
 .songs li {
     margin-top: 8px;
     font-size: smaller;
+    cursor:pointer;
 }
 
 .songs li:hover {
@@ -712,4 +717,10 @@ width: 25px;
 
 .pointer{
     cursor: pointer;
+}
+
+.cover{
+    height: 150px;
+    object-fit: cover;
+    
 }

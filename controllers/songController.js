@@ -7,7 +7,16 @@ exports.getAllSongs = async (req, res) => {
 
 exports.createSong = async (req, res) => {
   try {
-    const song = await Song.create(req.body);
+    if(!req.body.artist){
+      delete req.body.artist;
+    }
+    console.log(req.body)
+    console.log("song file ",req.file)
+    const song = await Song.create({
+      title:req.body.title,
+      artist:req.body.artist,
+      url:`/audio/${req.file.filename}`
+    });
     res.status(201).json(song);
   } catch (err) {
     res.status(400).json({ error: err.message });

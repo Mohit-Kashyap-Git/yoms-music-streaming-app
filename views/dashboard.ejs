@@ -36,11 +36,7 @@
                 </div>
                 <div class="songs b2">
                     <ol>
-                        <!-- <% if (typeof songs !== 'undefined' && songs.length) { %>
-                            <% songs.forEach(function(song) { %>
-                              <li data-url="<%= song.url %>" data-artist="<%= song.artist || '' %>"><%= song.title.split(" ").slice(0,5).join(" ") %></li>
-                            <% }); %>
-                          <% } %> -->
+                        
                     </ol>
                 </div>
 
@@ -70,7 +66,7 @@
                                 </a>
                                 <% if (locals.role==="admin") { %>
                                     <a href="api/admin" class="dropdownItem">
-                                        <span>🛠</span> Control Panel
+                                        <span>🖥️</span> Control Panel
                                     </a>
                                 <% } %>
                                 <a href="./feedback" class="dropdownItem">
@@ -90,16 +86,7 @@
                 </div>
 
                 <div class="cardContainer">
-                    <!-- <% if (typeof playlists !== 'undefined' && playlists.length) { %>
-                    <% playlists.forEach(function(pl) { %>
-                      <div class="card">
-                        <img class="cover" src="<%= pl.photo || '/images/default-playlist.png' %>" alt="<%= pl.name %> cover">
-                        <div class="cardtext">
-                          <div class="main"><%= pl.name %></div>
-                        </div>
-                      </div>
-                    <% }); %>
-                  <% } %> -->
+                    
                     <% if (!locals.playlists.length) { %>
                         <p>No Playlist has been created Yet</p>
                         <% } %>
