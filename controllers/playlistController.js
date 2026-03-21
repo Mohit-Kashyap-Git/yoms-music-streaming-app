@@ -32,20 +32,20 @@ exports.createPlaylist = async (req, res) => {
       photo = req.body.imageUrl.trim();
     }
 
-    console.log('createPlaylist body:', req.body, 'file:', req.file, 'photo:', photo);
-
+    
     const playlist = await Playlist.create({
       name: req.body.name,
       photo,
       songs,
       owner: req.user.id,
     });
-
-    console.log('Created playlist:', playlist);
-    res.status(201).json(playlist);
+    
+    console.log('createPlaylist : ', req.body.name);
+    
+    res.status(201).json({ message: "Playlist created successfully!"});
   } catch (err) {
-    console.error('createPlaylist error', err);
-    res.status(400).json({ error: err.message });
+    console.error('createPlaylist error : ', err.message);
+    res.status(400).json({message:"Unable to create playlist"});
   }
 };
 
@@ -64,7 +64,8 @@ exports.updatePlaylist = async (req, res) => {
 
 exports.deletePlaylist = async (req, res) => {
   try {
-    await Playlist.findOneAndDelete({ _id: req.params.id, owner: req.user.id });
+    const playlist = await Playlist.findOneAndDelete({ _id: req.params.id, owner: req.user.id });
+    if (!playlist) return res.status(404).json({ message: 'Not found' });
     res.json({ message: 'Deleted' });
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -77,8 +78,9 @@ exports.addSongToPlaylist = async (req, res) => {
     if (!playlist) return res.status(404).json({ message: 'Not found' });
     playlist.songs.push(req.body.songId);
     await playlist.save();
-    res.json(playlist);
+    res.json({message:"Song added!"});
   } catch (err) {
+    console.log('err msg : ',err.message)
     res.status(400).json({ error: err.message });
   }
 };
@@ -91,7 +93,7 @@ exports.removeSongFromPlaylist = async (req, res) => {
       (id) => id.toString() !== req.params.songId
     );
     await playlist.save();
-    res.json(playlist);
+    res.json({message:"Song removed!"});
   } catch (err) {
     res.status(400).json({ error: err.message });
   }

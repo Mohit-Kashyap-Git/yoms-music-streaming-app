@@ -14,6 +14,7 @@ const songRoutes = require('./routes/songRoutes');
 const playlistRoutes = require('./routes/playlistRoutes');
 const feedbackRoutes = require('./routes/feedbackRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+
 const updateSongRoute = require('./routes/updateSong');
   
 // require('dotenv').config();
@@ -41,49 +42,9 @@ app.use('/auth', authRoutes);
 app.use('/api/songs', songRoutes);
 app.use('/api/playlists', playlistRoutes);
 app.use('/api/feedback', feedbackRoutes);
+//fix route name and merge update-songs in admin route
 app.use('/api/admin', adminRoutes);
 app.use('/update-songs', updateSongRoute);
-
-// admin dashboard route (example data placeholders)
-// app.get('/admin', (req, res) => {
-//   const data = {
-//     totalUsers: 0,
-//     totalSongs: 0,
-//     totalPlaylists: 0,
-//     mostPlayedSongs: [],
-//     recentFeedback: [],
-//     recentSongs: [],
-//   };
-//   res.render('adminDashboard', data);
-// });
-
-// feedback page
-// app.get('/feedback', (req, res) => {
-//   // optionally populate past feedbacks
-//   res.render('feedback', { submitted: false, feedbacks: [] });
-// });
-
-// app.post('/feedback', express.urlencoded({ extended: true }), (req, res) => {
-//   // handle submission
-//   // save feedback, then render page with history
-//   const { type, message } = req.body;
-//   // placeholder storage
-//   const feedbacks = [{ type, message, date: new Date().toLocaleDateString() }];
-//   res.render('feedback', { submitted: true, feedbacks });
-// });
-
-// user profile
-// app.get('/profile', (req, res) => {
-//   const dummyUser = { name: 'User', email: 'user@example.com', joinedDate: '2025-01-01' };
-//   const data = {
-//     user: dummyUser,
-//     playlistsCount: 0,
-//     recentlyPlayed: [],
-//     mostPlayedSong: { title: 'N/A', plays: 0 },
-//     feedbackHistory: []
-//   };
-//   res.render('userProfile', data);
-// });
 
 
 // connect to MongoDB

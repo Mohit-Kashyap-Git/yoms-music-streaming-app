@@ -4,7 +4,8 @@ exports.submitFeedback = async (req, res) => {
   try {
     console.log(req.body);
     const feedback = await Feedback.create({
-      ...req.body,
+      message:req.body.message,
+      type:req.body.type,
       user: req.user.id,
     });
     console.log(feedback);

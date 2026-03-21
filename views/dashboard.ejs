@@ -12,7 +12,7 @@
                         <img class="invert" src="/svg/logo.svg" alt="logo">
                         YOMS
                     </div>
-                    <img class="invert" id="cross" src="/svg/cross.svg" alt="cross svg">
+                    <img class="invert pointer" id="cross" src="/svg/cross.svg" alt="cross svg">
 
                 </div>
 
@@ -31,12 +31,12 @@
                     <input type="text" id="searchBox" placeholder="Search songs">
                 </div>
 
-                <div class="libhead" id="curPlaylistName">
+                <div class="libhead" id="curPlaylistName" title="current playlist">
                     All Songs
                 </div>
                 <div class="songs b2">
                     <ol>
-                        
+                       No Song added yet
                     </ol>
                 </div>
 
@@ -49,7 +49,7 @@
 
                     <div class="nav">
 
-                        <img class="invert" id="ham" src="/svg/ham.svg" alt="ham svg">
+                        <img class="invert pointer" id="ham" src="/svg/ham.svg" alt="ham svg">
                         <img class="invert" src="/svg/leftarrow.svg" alt="left arrow svg">
                         <img class="invert" id="rightSvg" src="/svg/rightarrow.svg" alt="right arrow svg">
 
@@ -64,17 +64,17 @@
                                 <a href="./profile" class="dropdownItem">
                                     <span>👤</span> Profile
                                 </a>
-                                <% if (locals.role==="admin") { %>
+                                <% if (locals.role==="admin" ) { %>
                                     <a href="api/admin" class="dropdownItem">
                                         <span>🖥️</span> Control Panel
                                     </a>
-                                <% } %>
-                                <a href="./feedback" class="dropdownItem">
-                                    <span>🛠</span> Feedback
-                                </a>
-                                <a href="./logout" class="dropdownItem logout">
-                                    <span>➜]</span> Logout
-                                </a>
+                                    <% } %>
+                                        <a href="./feedback" class="dropdownItem">
+                                            <span>🛠</span> Feedback
+                                        </a>
+                                        <a href="./logout" class="dropdownItem logout">
+                                            <span>➜]</span> Logout
+                                        </a>
                             </div>
                         </div>
                     </div>
@@ -86,7 +86,7 @@
                 </div>
 
                 <div class="cardContainer">
-                    
+
                     <% if (!locals.playlists.length) { %>
                         <p>No Playlist has been created Yet</p>
                         <% } %>
@@ -118,11 +118,11 @@
                             </div>
                             <div class="time">00:00</div>
                         </div>
+                        <div class="seekbar">
+                            <div class="circle"></div>
+                        </div>
                     </div>
 
-                    <div class="seekbar">
-                        <div class="circle"></div>
-                    </div>
                 </div>
 
             </div>
@@ -140,36 +140,38 @@
                     <form id="playlistForm">
                         <div class="form-group">
                             <label for="playlistName">Name : </label>
-                            <input type="text" id="playlistName" name="name" placeholder="Your Playlist Name" autocomplete="off" required />
+                            <input type="text" id="playlistName" name="name" placeholder="Your Playlist Name"
+                                autocomplete="off" required />
                         </div>
                         <div class="form-group">
-                           Cover Photo :
+                            Cover Photo :
                             <label>
                                 <input type="radio" name="source" value="file" checked>
                                 Upload
                             </label>
 
                             <label>
-                                <input type="radio" name="source" value="url"  >
+                                <input type="radio" name="source" value="url">
                                 URL
                             </label>
 
                             <div>
                                 <input type="file" id="fileField" name="imageFile" accept="image/*">
-                                <input type="url" id="urlField" name="imageUrl" placeholder="https://example.com/coverImage.jpg" style="display: none;">
+                                <input type="url" id="urlField" name="imageUrl"
+                                    placeholder="https://example.com/coverImage.jpg" style="display: none;">
                             </div>
-                                
+
                         </div>
                         <div class="form-group">
                             <!-- <label>Select songs</label> -->
-                             Select songs
+                            Select songs
                             <div id="songCheckboxes" class="song-list-checkboxes"></div>
                         </div>
                         <button type="submit">Create</button>
                     </form>
                 </div>
             </div>
-
+            <%- include('partials/message') %>
             <!-- expose data to client -->
             <script>
                 // console.log(songs)
@@ -178,7 +180,8 @@
                 // let name = "Mohit Kashyap"
                 let songs = <%- JSON.stringify(songs) %>;
                 let playlists = <%- JSON.stringify(playlists) %>;
-
+                
+                
                 // console.log(myname);
             </script>
 

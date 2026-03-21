@@ -5,6 +5,11 @@ curSongs = (songs) || [];
 playlists = (playlists) || [];
 let currentIndex = 0;
 
+// event that class active in .player if audio.src has some song loaded, and remove if not
+audio.addEventListener('play', () => {
+    document.querySelector('.player').classList.add('active');
+});
+
 function formatTime(seconds) {
     if (isNaN(seconds)) return '00:00';
     const m = Math.floor(seconds / 60).toString().padStart(2, '0');
@@ -24,6 +29,10 @@ function populateList(filteredSongs) {
     curSongs = listData;
     const ol = document.querySelector('.songs ol');
     ol.innerHTML = '';
+    if (listData.length === 0) {
+        ol.innerHTML = '<div style="opacity:0.7;">No songs added to this playlist yet</div>';
+        return;
+    }
     listData.forEach((song, idx) => {
         const li = document.createElement('li');
         // li.textContent = song.title.split(" ").slice(0, 6).join(' ');
@@ -87,6 +96,8 @@ function nextTrack() {
     }
 }
 
+audio.addEventListener('ended', nextTrack);
+
 // update progress bar/time
 audio.addEventListener('timeupdate', () => {
     const circle = document.querySelector('.circle');
@@ -117,8 +128,40 @@ const volBar = document.getElementById('songvol');
 if (volBar) {
     volBar.addEventListener('input', (e) => {
         audio.volume = e.target.value;
+        if (e.target.value === '0') {
+            volMuteIcon.style.display = "block";
+            volIcon.style.display = "none"
+        }
+        else {
+            audio.muted = false; 
+            volIcon.style.display = "block"
+            volMuteIcon.style.display = "none";
+        }
     });
 }
+
+let volIcon = document.getElementById("volIcon")
+let volMuteIcon = document.getElementById("volMuteIcon")
+let preVol;
+
+volIcon.addEventListener('click', (e) => {
+    if (audio.src.length) {
+        audio.muted = true;
+        preVol = volBar.value;
+        // console.log(preVol);
+        volBar.value = 0;
+        volMuteIcon.style.display = "block";
+        volIcon.style.display = "none"
+    }
+});
+
+volMuteIcon.addEventListener('click', (e) => {
+    // console.log("vol mute icon clicked");
+    audio.muted = false;
+    audio.volume = volBar.value = preVol;
+    volIcon.style.display = "block"
+    volMuteIcon.style.display = "none";
+});
 
 // keyboard space toggle
 document.body.addEventListener('keydown', (e) => {
@@ -271,13 +314,17 @@ playlistForm.addEventListener('submit', async (e) => {
             throw new Error(errorText || 'Failed to create playlist');
         }
         const playlist = await res.json();
-        console.log('response', playlist);
+        showNotification(playlist.message,"success");
+        setTimeout(() => {
+            location.reload()
+        }, 2000);
         closePlaylistModalFunc();
     } catch (err) {
         console.error(err);
-        alert('Unable to create playlist. ' + (err.message || ''));
+        err = JSON.stringify(err)
+        showNotification(err.message || 'Unable to create playlist', 'error');
     }
-    populatePlaylists()
+    // populatePlaylists()
 });
 
 const curPlaylistName = document.getElementById("curPlaylistName");
@@ -301,6 +348,7 @@ function populatePlaylists() {
                 populateList(pl.songs)
                 curPlaylistName.innerText = pl.name;
                 searchBox.value = '';
+                left.classList.add('show')
             })
             container.appendChild(card);
         });

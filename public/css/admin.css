@@ -8,11 +8,11 @@ html {
 
 .admin-container {
   max-width: 60vw;
-  margin: 2rem auto;
+  margin: auto;
+  margin-bottom: 1rem;
   padding: 1rem 2rem;
   font-family: inherit;
-  /* color: #333; */
-  /* height: 60vh; */
+  
   border: 2px solid gray;
   border-radius: 12px;
 }
@@ -83,6 +83,10 @@ section li {
   color: white;
   padding: 4px 8px;
   cursor: pointer;
+}
+
+.delete-feedback{
+  background:#f06449;
 }
 
 .feedback-controls {

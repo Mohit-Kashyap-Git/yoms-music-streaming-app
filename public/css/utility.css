@@ -1,9 +1,71 @@
 * {
-    margin: 0;
-    padding: 0;
+  margin: 0;
+  padding: 0;
 }
 
 body {
-    background: linear-gradient(43deg, #3e3e3e 0%, #000000 50%);
-    color: white;
+  background: linear-gradient(43deg, #3e3e3e 0%, #000000 50%);
+  color: white;
 }
+
+#navbar a {
+  text-decoration: none;
+  color: white;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+#navbar a:hover {
+  color: #ddd;
+  font-size: 21px;
+}
+
+#navbar {
+  display: flex;
+  height: 25px;
+  padding: 8px 12px;
+  justify-content: space-between;
+}
+
+#logout a:hover {
+  color: #f06449;
+  ;
+}
+
+.notification{
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 15px 20px;
+  border-radius: 8px;
+  color: white;
+  font-weight: 600;
+  z-index: 1000;
+  max-width: 300px;
+  opacity: 0;
+  visibility: hidden;
+  display: none;
+}
+
+.showNotification {
+  display: block;
+  animation: slideInRight 0.3s ease-in;
+  opacity:1;
+  visibility: visible;
+  background-color:#2196f3;
+}
+
+
+ @keyframes slideInRight {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+    
+
+    

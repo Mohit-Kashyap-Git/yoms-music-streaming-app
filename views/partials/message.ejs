@@ -1,0 +1,26 @@
+<div id="notification" class="notification"></div>
+
+<script>
+function showNotification(message, type = 'success') {
+    const notification = document.getElementById('notification');
+    notification.textContent = message;
+    
+    // Set background color based on type
+    if (type === 'success') {
+        notification.style.backgroundColor = '#2196f3';
+    } else if (type === 'error') {
+        notification.style.backgroundColor = '#f44336';
+    }
+    
+    notification.classList.add('showNotification');
+    // Remove notification after 3 seconds
+    setTimeout(() => {
+        notification.classList.remove('showNotification');
+    }, 3000);
+}
+if("<%= locals.message %>".length){
+    showNotification("<%= locals.message %>","<%=locals.type%>")
+}
+</script>
+
+

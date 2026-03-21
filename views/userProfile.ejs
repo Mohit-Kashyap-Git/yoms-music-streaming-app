@@ -1,237 +1,253 @@
 <% title="User Profile" %>
     <% style=`<link rel="stylesheet" href="/css/profile.css">` %>
 
-        <div class="profile-container">
-            <h1>
-                Profile Summary
-            </h1>
+        <%- include('partials/navbar') %>
 
-            <section class="summary">
-                <h2>User Details</h2>
-                <p>Username: <%= user.username %>
-                </p>
-                <p>Email: <%= user.email %>
-                </p>
-                <p>Joined: <%=new Date(user.createdAt).toGMTString() %>
-                </p>
-            </section>
+            <div class="profile-container">
+                <h1>
+                    Profile Summary
+                </h1>
 
-            <section class="playlists-count">
-                <h2>Playlists Created (<%= locals.playlistsData.length %>)</h2>
-                <div class="playlist-buttons">
-                    <% if (locals.playlists && locals.playlists.length) { %>
-                        <% locals.playlists.forEach(function(pl) { %>
-                            <button class="playlist-item" data-playlist-id="<%= pl._id %>"><%= pl.name %></button>
-                        <% }) %>
-                    <% } else { %>
-                        <p>No playlists yet.</p>
-                    <% } %>
-                </div>
-            </section>
+                <section class="summary">
+                    <h2>User Details</h2>
+                    <p>Username: <%= user.username %>
+                    </p>
+                    <p>Email: <%= user.email %>
+                    </p>
+                    <p>Joined: <%=new Date(user.createdAt).toGMTString() %>
+                    </p>
+                </section>
 
-            <div id="playlistActionModal" class="modal">
-                <div class="modal-content" >
-                    <button id="closePlaylistActionModal" class="scaleBtn" >X</button>
-                    <h3 id="selectedPlaylistName">Playlist</h3>
-                    <button id="deletePlaylistBtn" class="scaleBtn" >Delete Playlist</button>
-                    <div style="margin-top:12px; margin-bottom:12px;">
-                        <strong>Add song:</strong>
-                        <select id="addSongSelect"></select>
-                        <button id="addSongBtn" class="scaleBtn" style="margin-left:8px;background-color: #007bffc7;">Add</button>
-                    </div>
-                    <div>
-                        <strong>Current songs:</strong>
-                        <ul id="currentSongsList" style="list-style:none; padding-left:0;"></ul>
-                    </div>
-                </div>
-            </div>
-
-            <section class="recently-played">
-                        <h2>Recently Played Songs</h2>
-                        <% if (locals.recentPlayed) { %>
-                            <ol>
-
-                                <% recentPlayed.forEach(function(song){ %>
-                                    <li>
-                                        <%= song %>
-                                    </li>
-                                    <% }) %>
-                            </ol>
-                            <% } %>
-
-                                <% if (locals.mostPlayedSong) { %>
-                                    <p>Most Played : <%= locals.mostPlayedSong.title %> (<%= locals.mostPlayedSong.count
-                                                %> plays)
-                                    </p>
+                <section class="playlists-count">
+                    <h2>Playlists Created (<%= locals.playlistsData.length %>)</h2>
+                    <div class="playlist-buttons">
+                        <% if (locals.playlists && locals.playlists.length) { %>
+                            <% locals.playlists.forEach(function(pl) { %>
+                                <button class="playlist-item" data-playlist-id="<%= pl._id %>">
+                                    <%= pl.name %>
+                                </button>
+                                <% }) %>
                                     <% } else { %>
-                                        <p>No song has been played yet.</p>
+                                        <p>No playlists yet.</p>
                                         <% } %>
+                    </div>
+                </section>
 
-            </section>
+                <div id="playlistActionModal" class="modal">
+                    <div class="modal-content">
+                        <button id="closePlaylistActionModal" class="scaleBtn">X</button>
+                        <h3 id="selectedPlaylistName">Playlist</h3>
+                        <button id="deletePlaylistBtn" class="scaleBtn">Delete Playlist</button>
+                        <div style="margin-top:12px; margin-bottom:12px;">
+                            <strong>Add song:</strong>
+                            <select id="addSongSelect"></select>
+                            <button id="addSongBtn" class="scaleBtn"
+                                style="margin-left:8px;background-color: #007bffc7;">Add</button>
+                        </div>
+                        <div>
+                            <strong>Current songs:</strong>
+                            <ul id="currentSongsList" style="list-style:none; padding-left:0;"></ul>
+                        </div>
+                    </div>
+                </div>
 
-            <section class="feedback-history">
-                <h2>Feedback History (<%=locals.feedbackHistory.length  %>) </h2>
-                <ul>
-                    <% if (locals.feedbackHistory) { %>
+                <section class="recently-played">
+                    <h2>Recently Played Songs</h2>
+                    <% if (locals.recentPlayed) { %>
+                        <ol>
 
-                        <% feedbackHistory.forEach(function(fb){ %>
-                            <li><strong>
-                                    <%= fb.type %>:
-                                </strong>
-                                <%= fb.message %> <span class="date">(<%= fb.status %>)</span>
-                            </li>
-                            <% }) %>
-                                <% } %>
-                </ul>
-            </section>
-        </div>
-        <div id="dataHolder" data-playlists='<%- JSON.stringify(locals.playlists || []) %>' data-allsongs='<%- JSON.stringify(locals.allSongs || []) %>' style="display:none"></div>
+                            <% recentPlayed.forEach(function(song){ %>
+                                <li>
+                                    <%= song %>
+                                </li>
+                                <% }) %>
+                        </ol>
+                        <% } %>
 
+                            <% if (locals.mostPlayedSong) { %>
+                                <p>Most Played : <%= locals.mostPlayedSong.title %> (<%= locals.mostPlayedSong.count %>
+                                            plays)
+                                </p>
+                                <% } else { %>
+                                    <p>No song has been played yet.</p>
+                                    <% } %>
 
-        <script>
-            const dataHolder = document.getElementById('dataHolder');
-            const playlists = JSON.parse(dataHolder.dataset.playlists || '[]');
-            const allSongs = JSON.parse(dataHolder.dataset.allsongs || '[]');
-            const playlistButtons = document.querySelectorAll('.playlist-item');
-            const modal = document.getElementById('playlistActionModal');
-            const closeModalBtn = document.getElementById('closePlaylistActionModal');
-            const selectedPlaylistName = document.getElementById('selectedPlaylistName');
-            const currentSongsList = document.getElementById('currentSongsList');
-            const addSongSelect = document.getElementById('addSongSelect');
-            const addSongBtn = document.getElementById('addSongBtn');
-            const deletePlaylistBtn = document.getElementById('deletePlaylistBtn');
-            let activePlaylistId = null;
+                </section>
 
-            function findPlaylist(id) {
-                return playlists.find(p => p._id.toString() === id.toString());
-            }
+                <section class="feedback-history">
+                    <h2>Feedback History (<%=locals.feedbackHistory.length %>) </h2>
+                    <ul>
+                        <% if (locals.feedbackHistory) { %>
 
-            function openModal(playlistId) {
-                const playlist = findPlaylist(playlistId);
-                if (!playlist) return;
-                activePlaylistId = playlistId;
-                selectedPlaylistName.innerText = `Playlist: ${playlist.name}`;
-                renderCurrentSongs(playlist);
-                renderAddSongOptions(playlist);
-                modal.classList.add('active');
-            }
+                            <% feedbackHistory.forEach(function(fb){ %>
+                                <li><strong>
+                                        <%= fb.type %>:
+                                    </strong>
+                                    <%= fb.message %> <span class="date">(<%= fb.status %>)</span>
+                                </li>
+                                <% }) %>
+                                    <% } %>
+                    </ul>
+                </section>
+            </div>
+            <div id="dataHolder" data-playlists='<%- JSON.stringify(locals.playlists || []) %>'
+                data-allsongs='<%- JSON.stringify(locals.allSongs || []) %>' style="display:none"></div>
+            <%- include('partials/message') %>
 
-            function closeModal() {
-                activePlaylistId = null;
-                modal.classList.remove('active');
-            }
+                <script>
+                    const dataHolder = document.getElementById('dataHolder');
+                    const playlists = JSON.parse(dataHolder.dataset.playlists || '[]');
+                    const allSongs = JSON.parse(dataHolder.dataset.allsongs || '[]');
+                    const playlistButtons = document.querySelectorAll('.playlist-item');
+                    const modal = document.getElementById('playlistActionModal');
+                    const closeModalBtn = document.getElementById('closePlaylistActionModal');
+                    const selectedPlaylistName = document.getElementById('selectedPlaylistName');
+                    const currentSongsList = document.getElementById('currentSongsList');
+                    const addSongSelect = document.getElementById('addSongSelect');
+                    const addSongBtn = document.getElementById('addSongBtn');
+                    const deletePlaylistBtn = document.getElementById('deletePlaylistBtn');
+                    let activePlaylistId = null;
 
-            function renderCurrentSongs(playlist) {
-                currentSongsList.innerHTML = '';
-                if (!playlist.songs || !playlist.songs.length) {
-                    currentSongsList.innerHTML = '<li>No songs in this playlist.</li>';
-                    return;
-                }
-                playlist.songs.forEach(song => {
-                    const li = document.createElement('li');
-                    li.style.display = 'flex';
-                    li.style.alignItems = 'center';
-                    li.style.justifyContent = 'space-between';
-                    li.style.marginBottom = '6px';
-                    const title = document.createElement('span');
-                    title.textContent = `${song.title || song} ${song.artist ? '– ' + song.artist : ''}`;
-                    const delBtn = document.createElement('button');
-                    delBtn.textContent = 'Remove';
-                    delBtn.classList.add('removeSong')
-                    delBtn.classList.add('scaleBtn')
-                    delBtn.dataset.songId = song._id || song;
-                    delBtn.addEventListener('click', () => removeSong(activePlaylistId, delBtn.dataset.songId));
-                    li.appendChild(title);
-                    li.appendChild(delBtn);
-                    currentSongsList.appendChild(li);
-                });
-            }
-
-            function renderAddSongOptions(playlist) {
-                const existingIds = new Set((playlist.songs || []).map(s => (s._id ? s._id.toString() : s.toString())));
-                addSongSelect.innerHTML = '';
-                const candidateSongs = allSongs.filter(song => !existingIds.has(song._id.toString()));
-                if (!candidateSongs.length) {
-                    const opt = document.createElement('option');
-                    opt.value = '';
-                    opt.textContent = 'No songs available';
-                    addSongSelect.appendChild(opt);
-                    addSongSelect.disabled = true;
-                    addSongBtn.disabled = true;
-                    return;
-                }
-                addSongSelect.disabled = false;
-                addSongBtn.disabled = false;
-                candidateSongs.forEach(song => {
-                    const opt = document.createElement('option');
-                    opt.value = song._id;
-                    opt.textContent = `${song.title}${song.artist ? ' - ' + song.artist : ''}`;
-                    addSongSelect.appendChild(opt);
-                });
-            }
-
-            async function removeSong(playlistId, songId) {
-                if (!playlistId || !songId) return;
-                try {
-                    const res = await fetch(`/api/playlists/${playlistId}/songs/${songId}`, { method: 'DELETE' });
-                    if (!res.ok) throw new Error('Failed to remove song');
-                    const updated = await res.json();
-                    const p = findPlaylist(playlistId);
-                    if (p) p.songs = p.songs.filter(s => (s._id ? s._id.toString() : s.toString()) !== songId.toString());
-                    renderCurrentSongs(p);
-                    renderAddSongOptions(p);
-                } catch (err) {
-                    console.error(err);
-                    alert('Could not remove song.');
-                }
-            }
-
-            async function addSong() {
-                if (!activePlaylistId) return;
-                const songId = addSongSelect.value;
-                if (!songId) return;
-                try {
-                    const res = await fetch(`/api/playlists/${activePlaylistId}/songs`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ songId })
-                    });
-                    if (!res.ok) throw new Error('Failed to add song');
-                    const updated = await res.json();
-                    const p = findPlaylist(activePlaylistId);
-                    if (p) {
-                        const song = allSongs.find(s => s._id.toString() === songId.toString());
-                        if (song) p.songs.push(song);
-                        renderCurrentSongs(p);
-                        renderAddSongOptions(p);
+                    function findPlaylist(id) {
+                        return playlists.find(p => p._id.toString() === id.toString());
                     }
-                } catch (err) {
-                    console.error(err);
-                    alert('Could not add song.');
-                }
-            }
 
-            async function deletePlaylist() {
-                if (!activePlaylistId) return;
-                if (!confirm('Delete this playlist?')) return;
-                try {
-                    const res = await fetch(`/api/playlists/${activePlaylistId}`, { method: 'DELETE' });
-                    if (!res.ok) throw new Error('Failed to delete playlist');
-                    alert('Playlist deleted');
-                    window.location.reload();
-                } catch (err) {
-                    console.error(err);
-                    alert('Could not delete playlist.');
-                }
-            }
+                    function openModal(playlistId) {
+                        const playlist = findPlaylist(playlistId);
+                        if (!playlist) return;
+                        activePlaylistId = playlistId;
+                        selectedPlaylistName.innerText = `Playlist: ${playlist.name}`;
+                        renderCurrentSongs(playlist);
+                        renderAddSongOptions(playlist);
+                        modal.classList.add('active');
+                    }
 
-            playlistButtons.forEach(btn => {
-                btn.addEventListener('click', () => openModal(btn.dataset.playlistId));
-            });
-            closeModalBtn.addEventListener('click', closeModal);
-            addSongBtn.addEventListener('click', (e) => { e.preventDefault(); addSong(); });
-            deletePlaylistBtn.addEventListener('click', (e) => { e.preventDefault(); deletePlaylist(); });
-            window.addEventListener('click', (e) => {
-                if (e.target === modal) closeModal();
-            });
-        </script>
+                    function closeModal() {
+                        activePlaylistId = null;
+                        modal.classList.remove('active');
+                    }
+
+                    function renderCurrentSongs(playlist) {
+                        currentSongsList.innerHTML = '';
+                        if (!playlist.songs || !playlist.songs.length) {
+                            currentSongsList.innerHTML = '<li>No songs in this playlist.</li>';
+                            return;
+                        }
+                        playlist.songs.forEach(song => {
+                            const li = document.createElement('li');
+                            li.style.display = 'flex';
+                            li.style.alignItems = 'center';
+                            li.style.justifyContent = 'space-between';
+                            li.style.marginBottom = '6px';
+                            const title = document.createElement('span');
+                            title.textContent = `${song.title || song} ${song.artist ? '– ' + song.artist : ''}`;
+                            const delBtn = document.createElement('button');
+                            delBtn.textContent = 'Remove';
+                            delBtn.classList.add('removeSong')
+                            delBtn.classList.add('scaleBtn')
+                            delBtn.dataset.songId = song._id || song;
+                            delBtn.addEventListener('click', () => removeSong(activePlaylistId, delBtn.dataset.songId));
+                            li.appendChild(title);
+                            li.appendChild(delBtn);
+                            currentSongsList.appendChild(li);
+                        });
+                    }
+
+                    function renderAddSongOptions(playlist) {
+                        const existingIds = new Set((playlist.songs || []).map(s => (s._id ? s._id.toString() : s.toString())));
+                        addSongSelect.innerHTML = '';
+                        const candidateSongs = allSongs.filter(song => !existingIds.has(song._id.toString()));
+                        if (!candidateSongs.length) {
+                            const opt = document.createElement('option');
+                            opt.value = '';
+                            opt.textContent = 'No songs available';
+                            addSongSelect.appendChild(opt);
+                            addSongSelect.disabled = true;
+                            addSongBtn.disabled = true;
+                            return;
+                        }
+                        addSongSelect.disabled = false;
+                        addSongBtn.disabled = false;
+                        candidateSongs.forEach(song => {
+                            const opt = document.createElement('option');
+                            opt.value = song._id;
+                            opt.textContent = `${song.title}${song.artist ? ' - ' + song.artist : ''}`;
+                            addSongSelect.appendChild(opt);
+                        });
+                    }
+
+                    async function removeSong(playlistId, songId) {
+                        if (!playlistId || !songId) return;
+                        try {
+                            const res = await fetch(`/api/playlists/${playlistId}/songs/${songId}`, { method: 'DELETE' });
+                            if (!res.ok) throw new Error('Failed to remove song');
+                            const updated = await res.json();
+                            showNotification('Song removed successfully!', 'success')
+                            const p = findPlaylist(playlistId);
+                            if (p) p.songs = p.songs.filter(s => (s._id ? s._id.toString() : s.toString()) !== songId.toString());
+                            renderCurrentSongs(p);
+                            renderAddSongOptions(p);
+                        } catch (err) {
+                            console.error(err);
+                            alert('Could not remove song.');
+                            showNotification('Unable to remove song', 'error')
+                        }
+                    }
+
+                    async function addSong() {
+                        if (!activePlaylistId) return;
+                        const songId = addSongSelect.value;
+                        if (!songId) return;
+                        try {
+                            const res = await fetch(`/api/playlists/${activePlaylistId}/songs`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ songId })
+                            });
+                            if (!res.ok) throw new Error('Failed to add song');
+                            const resData = await res.json();
+                            console.log(resData);
+                            showNotification('Song added successfully!', 'success')
+                            const p = findPlaylist(activePlaylistId);
+                            if (p) {
+                                const song = allSongs.find(s => s._id.toString() === songId.toString());
+                                if (song) p.songs.push(song);
+                                renderCurrentSongs(p);
+                                renderAddSongOptions(p);
+                            }
+                        } catch (err) {
+                            console.error(err.message);
+                            showNotification('Unable to add song', 'error')
+                        }
+                    }
+
+                    async function deletePlaylist() {
+                        if (!activePlaylistId) return;
+                        if (!confirm('Delete this playlist?')) return;
+                        try {
+                            const res = await fetch(`/api/playlists/${activePlaylistId}`, { method: 'DELETE' });
+                            if (!res.ok) { throw new Error('Failed to delete playlist'); }
+                            else {
+                                showNotification('Playlist Deleted Successfully!')
+                                setTimeout(() => {
+                                    location.reload()
+                                }, 2000);
+
+                            }
+
+                        } catch (err) {
+                            console.error(err);
+                            showNotification('Could not delete playlist', 'error')
+                        }
+                    }
+
+                    playlistButtons.forEach(btn => {
+                        btn.addEventListener('click', () => openModal(btn.dataset.playlistId));
+                    });
+                    closeModalBtn.addEventListener('click', closeModal);
+                    addSongBtn.addEventListener('click', (e) => { e.preventDefault(); addSong(); });
+                    deletePlaylistBtn.addEventListener('click', (e) => { e.preventDefault(); deletePlaylist(); });
+                    window.addEventListener('click', (e) => {
+                        if (e.target === modal) closeModal();
+                    });
+                </script>
