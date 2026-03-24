@@ -1,13 +1,11 @@
-/* profile.css - styles for user profile page */
 
-/* use consistent font */
 body,
 html {
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 .profile-container {
-  max-width: 800px;
+  max-width: min(80vw, 800px);
   margin: 1rem auto;
   font-family: inherit;
   color: #333;
@@ -89,7 +87,7 @@ section p {
 
 .modal-content {
   width: 95%;
-  max-width: 600px;
+  max-width: min(80vw, 600px);
   background: rgba(0, 0, 0, 0.8);
   color: white;
   border-radius: 8px;
@@ -157,3 +155,4 @@ section p {
   padding: 4px 6px;
   border-radius: 4px;
 }
+

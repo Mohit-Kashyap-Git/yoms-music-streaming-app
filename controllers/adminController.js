@@ -2,7 +2,6 @@ const User = require('../models/User');
 const Song = require('../models/Song');
 const Playlist = require('../models/Playlist');
 const Feedback = require('../models/Feedback');
-const History = require('../models/History');
 
 exports.getStats = async (req, res) => {
   try {
@@ -53,7 +52,7 @@ exports.updateFeedbackStatus = async (req, res) => {
     const feedback = await Feedback.findByIdAndUpdate(
       req.params.id,
       { status: req.body.status },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!feedback) return res.status(404).json({ error: 'Feedback not found' });
     res.json(feedback);

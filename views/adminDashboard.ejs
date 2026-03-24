@@ -2,6 +2,7 @@
   <% style=`<link rel="stylesheet" href="/css/admin.css">` %>
 
   <%- include('partials/navbar') %>
+
   
     <div class="admin-container">
       <h1>Admin Dashboard</h1>
@@ -130,12 +131,10 @@
         }
         container.innerHTML = `
     <table class="song-table">
-      <thead><tr><th>Title</th><th>Artist</th><th>Play Count</th><th>Created</th><th>Updated</th><th>Actions</th></tr></thead>
+      <thead><tr><th>Title</th><th>Artist</th><th>Updated</th><th>Actions</th></tr></thead>
       <tbody>${songs.map(song => `<tr data-id="${song._id}">
             <td>${song.title}</td>
             <td>${song.artist || 'Unknown'}</td>
-            <td>${song.playCount || 0}</td>
-            <td>${formatDate(song.createdAt)}</td>
             <td>${formatDate(song.updatedAt)}</td>
             <td class="flexCenter">
               <button class="update-song">Update</button>
@@ -210,12 +209,10 @@
 
       document.getElementById('addSongForm')?.addEventListener('submit', async (e) => {
         e.preventDefault();
-        // const data = Object.fromEntries(new FormData(e.target).entries());
         const data = new FormData(e.target)
         for (const [key, value] of data.entries()) {
           console.log(key,value);
         }
-        // return;
         const res = await fetch('/api/songs', {
           method: 'POST',
           body: data
@@ -232,7 +229,6 @@
         }
       });
 
-      // feedback controls
       const feedbackList = document.getElementById('feedbackList');
       feedbackList?.addEventListener('change', async (ev) => {
         if (ev.target.classList.contains('feedback-status')) {

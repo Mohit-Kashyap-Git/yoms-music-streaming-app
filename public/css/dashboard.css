@@ -1,15 +1,12 @@
 * {
     margin: 0;
     padding: 0;
-    /* border:2px solid red; */
 }
 
-/* global font and color for dark background pages */
 body,
 html {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     color: #fff;
-    /* default text on dark backgrounds */
 }
 
 
@@ -26,7 +23,6 @@ html {
 }
 
 .b1 {
-    /* background-color: #121212; */
     border: 1px solid rgba(255, 255, 255, 0.219);
     border-radius: 5px;
 }
@@ -57,7 +53,7 @@ html {
     background: #555;
 }
 
-/* Scrollbar styling for Firefox */
+
 body {
     scrollbar-width: thin;
     scrollbar-color: #333 black;
@@ -70,10 +66,6 @@ body {
     box-sizing: border-box;
 }
 
-/* body {
-    background-color: black;
-    color: white;
-} */
 
 .left {
     transition: all 0.6s ease 0.2s;
@@ -151,7 +143,6 @@ body {
     gap: 15px;
 }
 
-/* create playlist button styling */
 #createPlaylistBtn {
     background: none;
     border: none;
@@ -165,9 +156,8 @@ body {
     color: #ccc;
 }
 
-/* modal for playlist creation */
+
 .modal {
-    /* display: none; */
     position: fixed;
     z-index: 1000;
     left: 0;
@@ -344,7 +334,6 @@ body {
 }
 
 .card:hover {
-    /* background-color: white; */
     background-color: #73b6f52f;
 }
 
@@ -377,14 +366,13 @@ body {
 }
 
 .songs {
-    margin: 0 8px;
+    margin: 0 10px;
     margin-bottom: 10px;
     display: flex;
-    padding: 5px;
-    padding-left: 15px;
+    padding: 6px;
     border-radius: 10px;
     border: 1px solid rgba(255, 255, 255, 0.541);
-    height: 75%;
+    height: 70%;
     box-sizing: border-box;
     overflow: auto;
 }
@@ -398,6 +386,7 @@ body {
     margin-top: 8px;
     font-size: smaller;
     cursor: pointer;
+    list-style-position: inside;
 }
 
 .songs li:hover {
@@ -452,7 +441,6 @@ body {
 
 .controls img:hover,
 .footer img:hover {
-    /* box-shadow: 1px 1px 5px white; */
     filter: brightness(1.4) drop-shadow(1px 1px 2px white);
 }
 
@@ -470,8 +458,6 @@ body {
     font-weight: bold;
     width: 60%;
     font-size: 18px;
-    max-height: 50px;
-    overflow: auto;
 }
 
 .time {
@@ -540,7 +526,7 @@ body {
     margin-left: -10px;
 }
 
-/* Search Input Styles */
+
 .searchInput {
     display: none;
     align-items: center;
@@ -581,7 +567,7 @@ body {
     box-shadow: 0 0 10px rgba(0, 180, 255, 0.2);
 }
 
-/* Profile Dropdown Styles */
+
 .profileDropdown {
     position: relative;
 }
@@ -664,12 +650,7 @@ body {
 }
 
 
-/* Mobile responsive adjustments */
 @media (min-width: 520px) {
-    /* .dropdownMenu {
-        min-width: 160px;
-        right: -20px;
-    } */
 
     .left {
         width: min(300px, 40vw);
@@ -707,7 +688,7 @@ body {
 @media (min-width: 1000px) {
     
     .left {
-        width: 25vw;
+
         background: inherit;
         position: relative;
         opacity: 1;
@@ -717,7 +698,7 @@ body {
     }
 
     .right {
-        width: 75vw;
+        width: stretch;
     }
 
     #ham {
@@ -730,7 +711,6 @@ body {
 }
 
 .active {
-    /* display: block; */
     display: flex;
     transform: translateY(0);
     opacity: 1;

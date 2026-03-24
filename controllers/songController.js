@@ -10,14 +10,13 @@ exports.createSong = async (req, res) => {
     if(!req.body.artist){
       delete req.body.artist;
     }
-    console.log(req.body)
-    console.log("song file ",req.file)
     const song = await Song.create({
       title:req.body.title,
       artist:req.body.artist,
       url:`/audio/${req.file.filename}`
     });
     res.status(201).json(song);
+    console.log(`song ${req.body.title} added successfully!`)
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
@@ -25,7 +24,7 @@ exports.createSong = async (req, res) => {
 
 exports.updateSong = async (req, res) => {
   try {
-    const song = await Song.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    const song = await Song.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after' });
     res.json(song);
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -45,11 +44,9 @@ exports.playSong = async (req, res) => {
   try {
     const song = await Song.findById(req.params.id);
     if (!song) return res.status(404).json({ message: 'Not found' });
-    // song.playCount += 1;
     await song.incrementPlayCount(req.user.id)
     await song.save();
-    // record in history via middleware/controller, omitted
-    res.json({ message: 'Playing', song });
+    res.json({ message: 'PlayCount updated successfully!' });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

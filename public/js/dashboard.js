@@ -1,11 +1,9 @@
-// client-side logic for dashboard audio player
 
 let audio = new Audio();
 curSongs = (songs) || [];
 playlists = (playlists) || [];
 let currentIndex = 0;
 
-// event that class active in .player if audio.src has some song loaded, and remove if not
 audio.addEventListener('play', () => {
     document.querySelector('.player').classList.add('active');
 });
@@ -18,7 +16,6 @@ function formatTime(seconds) {
 }
 
 document.getElementById("homeIcon").addEventListener("click", () => {
-    // console.log("home clicked")
     populateList(songs)
     curPlaylistName.innerText = "All Songs";
     searchBox.value = '';
@@ -33,14 +30,13 @@ function populateList(filteredSongs) {
         ol.innerHTML = '<div style="opacity:0.7;">No songs added to this playlist yet</div>';
         return;
     }
+    listData.sort((a, b) => a.title.localeCompare(b.title));
     listData.forEach((song, idx) => {
         const li = document.createElement('li');
-        // li.textContent = song.title.split(" ").slice(0, 6).join(' ');
         li.textContent = song.title;
         li.dataset.index = idx;
         li.addEventListener('click', () => {
             currentIndex = curSongs.indexOf(song);
-            // console.log(currentIndex)
             loadCurrent();
             playAudio();
         });
@@ -50,21 +46,21 @@ function populateList(filteredSongs) {
 
 async function loadCurrent() {
     const s = curSongs[currentIndex];
-    // console.log("song id ", s._id)
     if (!s) return;
     audio.src = s.url;
-    document.querySelector('.songName').textContent = `${s.title.split(" ").length > 7 ? s.title.split(" ").slice(0, 8).join(" ") + "..." : s.title}${s.artist != "Unknown" ? ' – ' + s.artist : ''}`;
+    const currentSongName = `${s.title.split(" ").length > 7 ? s.title.split(" ").slice(0, 7).join(" ") + "…" : s.title}`;
+    const artistName = s.artist && s.artist !== "Unknown" ? ` – ${s.artist.slice(0, 12) + (s.artist.length > 12 ? "…" : "")}` : '';
+
+    document.querySelector('.songName').textContent = `${currentSongName}${artistName}`;
     try {
         const res = await fetch(`/api/songs/play/${s._id}`, {
             method: 'POST'
         });
-        // if (!res.ok) throw new Error('Failed to create');
         const response = await res.json();
-        // console.log(response);
 
     } catch (err) {
-        console.error(err);
-        alert('Unable to update play count');
+        console.error(err.message);
+        showNotification('Unable to play song', 'error');
     }
 }
 
@@ -98,7 +94,6 @@ function nextTrack() {
 
 audio.addEventListener('ended', nextTrack);
 
-// update progress bar/time
 audio.addEventListener('timeupdate', () => {
     const circle = document.querySelector('.circle');
     const per = (audio.currentTime / audio.duration) * 100;
@@ -106,7 +101,6 @@ audio.addEventListener('timeupdate', () => {
     document.querySelector('.time').textContent = `${formatTime(audio.currentTime)} / ${formatTime(audio.duration)}`;
 });
 
-// seek
 const seekbar = document.querySelector('.seekbar');
 if (seekbar) {
     seekbar.addEventListener('click', (e) => {
@@ -116,13 +110,12 @@ if (seekbar) {
     });
 }
 
-// control buttons
 document.getElementById('play').addEventListener('click', playAudio);
 document.getElementById('pause').addEventListener('click', pauseAudio);
 document.getElementById('prev').addEventListener('click', prevTrack);
 document.getElementById('next').addEventListener('click', nextTrack);
 
-// volume
+
 const volBar = document.getElementById('songvol');
 
 if (volBar) {
@@ -133,7 +126,7 @@ if (volBar) {
             volIcon.style.display = "none"
         }
         else {
-            audio.muted = false; 
+            audio.muted = false;
             volIcon.style.display = "block"
             volMuteIcon.style.display = "none";
         }
@@ -148,7 +141,6 @@ volIcon.addEventListener('click', (e) => {
     if (audio.src.length) {
         audio.muted = true;
         preVol = volBar.value;
-        // console.log(preVol);
         volBar.value = 0;
         volMuteIcon.style.display = "block";
         volIcon.style.display = "none"
@@ -156,14 +148,13 @@ volIcon.addEventListener('click', (e) => {
 });
 
 volMuteIcon.addEventListener('click', (e) => {
-    // console.log("vol mute icon clicked");
     audio.muted = false;
     audio.volume = volBar.value = preVol;
     volIcon.style.display = "block"
     volMuteIcon.style.display = "none";
 });
 
-// keyboard space toggle
+
 document.body.addEventListener('keydown', (e) => {
     const tag = e.target.tagName;
     if (e.code === 'Space' && audio.src && tag === "BODY") {
@@ -172,18 +163,18 @@ document.body.addEventListener('keydown', (e) => {
     }
 });
 
-// sidebar toggle
+
 let left = document.querySelector('.left');
 document.getElementById('ham').addEventListener('click', () => left.classList.add('show'));
 
 document.getElementById('cross').addEventListener('click', () => left.classList.remove('show'));
 
-// search box element in the floating container
+
 const searchBox = document.getElementById('searchBox');
 const searchIcon = document.getElementById('searchIcon');
 const searchContainer = document.getElementById('searchContainer');
 
-// toggle visibility when the icon is clicked
+
 if (searchIcon && searchContainer) {
     searchIcon.addEventListener('click', () => {
         searchContainer.classList.toggle('active');
@@ -191,20 +182,12 @@ if (searchIcon && searchContainer) {
             searchBox && searchBox.focus();
         }
     });
-    // close if user clicks outside the container
-    // document.addEventListener('click', (e) => {
-    //     if (searchContainer.classList.contains('active') && !searchContainer.contains(e.target) && e.target !== searchIcon) {
-    //         searchContainer.classList.remove('active');
-    //     }
-    // });
 }
 
 if (searchBox) {
     searchBox.addEventListener('input', (e) => {
         populateList(curSongs);
         const term = e.target.value.toLowerCase();
-        // const filtered = curSongs.filter(s => s.title.toLowerCase().includes(term));
-        // populateList(filtered);
         const items = document.querySelectorAll('.songs ol li');
         items.forEach((item, idx) => {
             const text = item.textContent.toLowerCase();
@@ -215,7 +198,7 @@ if (searchBox) {
             }
         });
     });
-    // optionally close when pressing escape
+
     searchBox.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             searchContainer && searchContainer.classList.remove('active');
@@ -231,7 +214,6 @@ document.addEventListener('keydown', (e) => {
 });
 
 
-// playlist creation modal
 const playlistModal = document.getElementById('playlistModal');
 const createPlaylistBtn = document.getElementById('createPlaylistBtn');
 const closePlaylistModal = document.getElementById('closePlaylistModal');
@@ -239,7 +221,6 @@ const playlistForm = document.getElementById('playlistForm');
 const songCheckboxes = document.getElementById('songCheckboxes');
 
 function openPlaylistModal() {
-    // populate checkboxes
     songCheckboxes.innerHTML = '';
     songs.forEach((s, idx) => {
         const id = `song-check-${idx}`;
@@ -251,13 +232,11 @@ function openPlaylistModal() {
         `;
         songCheckboxes.appendChild(wrapper);
     });
-    // playlistModal.style.display = 'block';
     playlistModal.classList.add("active")
 
 }
 
 function closePlaylistModalFunc() {
-    // playlistModal.style.display = 'none';
     playlistModal.classList.remove("active")
     playlistForm.reset();
 }
@@ -277,10 +256,8 @@ playlistForm.addEventListener('submit', async (e) => {
         selected.push(cb.value);
     });
 
-    // normalize songs as array
     formData.set('songs', JSON.stringify(selected));
 
-    // If user selected URL mode and no URL was provided, clear to let backend default.
     if (source === 'url') {
         const urlValue = formData.get('imageUrl');
         if (!urlValue || !urlValue.trim()) {
@@ -288,17 +265,14 @@ playlistForm.addEventListener('submit', async (e) => {
         }
     }
 
-    // If user selected file mode but no file selected, remove empty file entry.
     if (source === 'file') {
         const fileInput = document.getElementById('fileField');
         if (!fileInput.files || fileInput.files.length === 0) {
             formData.delete('imageFile');
         }
-        // make sure imageUrl isn't sent in file mode
         formData.delete('imageUrl');
     }
 
-    // ensure name exists
     const name = formData.get('name');
     if (!name || !name.trim()) {
         return alert('Playlist name is required');
@@ -314,7 +288,7 @@ playlistForm.addEventListener('submit', async (e) => {
             throw new Error(errorText || 'Failed to create playlist');
         }
         const playlist = await res.json();
-        showNotification(playlist.message,"success");
+        showNotification(playlist.message, "success");
         setTimeout(() => {
             location.reload()
         }, 2000);
@@ -324,12 +298,11 @@ playlistForm.addEventListener('submit', async (e) => {
         err = JSON.stringify(err)
         showNotification(err.message || 'Unable to create playlist', 'error');
     }
-    // populatePlaylists()
 });
 
 const curPlaylistName = document.getElementById("curPlaylistName");
 
-// render playlists
+
 function populatePlaylists() {
     if (playlists.length) {
         const container = document.querySelector('.cardContainer');
@@ -355,7 +328,6 @@ function populatePlaylists() {
     }
 }
 
-// initial population
 populateList();
 populatePlaylists();
 
@@ -363,9 +335,10 @@ const profileBtn = document.getElementById("profileBtn");
 const dropdownMenu = document.getElementById("dropdownMenu");
 
 profileBtn.addEventListener("click", function (event) {
-    event.stopPropagation(); // Prevent click from bubbling to document
+    event.stopPropagation();
     dropdownMenu.classList.toggle("active")
 });
+
 document.addEventListener("click", function () {
     dropdownMenu.classList.remove("active")
 

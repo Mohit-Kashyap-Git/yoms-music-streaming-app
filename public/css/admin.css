@@ -1,18 +1,32 @@
-/* admin.css - styles for admin dashboard */
 
-/* use consistent font */
 body,
 html {
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: black;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #333;
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
 .admin-container {
-  max-width: 60vw;
-  margin: auto;
+  max-width: min(800px,75vw);
+  margin: 30px auto;
   margin-bottom: 1rem;
   padding: 1rem 2rem;
   font-family: inherit;
-  
   border: 2px solid gray;
   border-radius: 12px;
 }
@@ -32,16 +46,16 @@ html {
   display: flex;
   justify-content: space-evenly;
   margin-bottom: 2rem;
+  gap:10px;
 }
 
 .stats>div {
   background: #f5f5f5;
   padding: 12px 16px;
   border-radius: 8px;
-  /* flex: 1; */
   text-align: center;
-  font-size: 1.2rem;
-  font-weight: 500;
+  font-size: 18px;
+  font-weight: 600;
   color: black;
   transition: transform 0.2s ease;
 }
@@ -102,10 +116,16 @@ section li {
   background-color: rgba(61, 61, 61, 0.863);
 }
 
+#songTableContainer{
+  height: max(40vh, 400px);
+  overflow: auto;
+}
+
 .song-table {
   width: 100%;
   border-collapse: collapse;
   margin-top: 0.8rem;
+  font-size: 14px;
 }
 
 .song-table th,
@@ -151,7 +171,7 @@ td,th {
 
 .modal-content {
   background: #fff;
-  /* width: min(880px, 95vw); */
+  margin:15px;
   max-height: 85vh;
   overflow: auto;
   border-radius: 8px;

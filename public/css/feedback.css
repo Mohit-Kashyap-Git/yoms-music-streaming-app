@@ -1,12 +1,18 @@
-/* feedback.css - styles for feedback page */
 
-/* use consistent font */
 body{
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
+main{
+
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+
 .feedback-container {
-  max-width: 600px;
+  max-width: min(600px, 80vw);
   margin: 2rem auto;
   padding: 1rem;
   font-family: inherit;
@@ -31,7 +37,7 @@ body{
 }
 
 .feedback-container textarea {
-  width: 100%;
+  width: stretch;
   resize: vertical;
   padding: 0.5rem;
   border: 1px solid #ccc;
@@ -58,4 +64,8 @@ body{
 
 .feedback-container li {
   margin-bottom: 0.5rem;
+}
+
+#prevFeedback{
+  margin-top: 15px;
 }

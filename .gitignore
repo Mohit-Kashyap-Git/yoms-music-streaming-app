@@ -4,6 +4,10 @@ node_modules/
 # Environment variables
 .env
 
+# folder
+public/playlistImg/
+public/audio/
+
 # Logs
 logs
 *.log

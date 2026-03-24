@@ -4,7 +4,6 @@ const Song = require('../models/Song');
 
 exports.createPlaylist = async (req, res) => {
   try {
-    // parse songs input from form data (could be JSON string or array)
     let songs = [];
     if (req.body.songs) {
       if (Array.isArray(req.body.songs)) {
@@ -18,13 +17,11 @@ exports.createPlaylist = async (req, res) => {
       }
     }
 
-    // sanitize song list: only include ids that exist in Song collection
     if (songs.length) {
       const valid = await Song.find({ _id: { $in: songs } }).distinct('_id');
       songs = valid;
     }
 
-    // file input wins first, url next, default last
     let photo = '/playlistImg/default.jpg';
     if (req.file && req.file.filename) {
       photo = `/playlistImg/${req.file.filename}`;
@@ -39,9 +36,7 @@ exports.createPlaylist = async (req, res) => {
       songs,
       owner: req.user.id,
     });
-    
-    console.log('createPlaylist : ', req.body.name);
-    
+    console.log(`Playlist created : ${req.body.name}`);
     res.status(201).json({ message: "Playlist created successfully!"});
   } catch (err) {
     console.error('createPlaylist error : ', err.message);
@@ -54,7 +49,7 @@ exports.updatePlaylist = async (req, res) => {
     const playlist = await Playlist.findOneAndUpdate(
       { _id: req.params.id, owner: req.user.id },
       req.body,
-      { new: true }
+      { returnDocument: 'after' }
     );
     res.json(playlist);
   } catch (err) {

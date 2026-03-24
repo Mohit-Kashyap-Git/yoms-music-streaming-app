@@ -26,7 +26,7 @@
                 </form>
 
                 <% if (locals.feedbacks) { %>
-                    <h2>Your past feedback (<%= locals.feedbacks.length %>)</h2>
+                    <h2 id="prevFeedback">Your past feedback (<%= locals.feedbacks.length %>)</h2>
                     <ul>
                         <% feedbacks.forEach(function(fb){ %>
                             <li><strong>
@@ -64,14 +64,9 @@
                             if (!res.ok) throw new Error('Failed to send feedback');
                             const updated = await res.json();
                             showNotification('Feedback sent successfully!')
-                            // show updated feedback to user
                             setTimeout(() => {
                                 location.reload()
                             }, 2000);
-                            // const p = findPlaylist(playlistId);
-                            // if (p) p.songs = p.songs.filter(s => (s._id ? s._id.toString() : s.toString()) !== songId.toString());
-                            // renderCurrentSongs(p);
-                            // renderAddSongOptions(p);
                         } catch (err) {
                             console.error(err);
                             showNotification('Unable to send feedback', 'error')

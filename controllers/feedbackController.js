@@ -2,13 +2,11 @@ const Feedback = require('../models/Feedback');
 
 exports.submitFeedback = async (req, res) => {
   try {
-    console.log(req.body);
     const feedback = await Feedback.create({
       message:req.body.message,
       type:req.body.type,
       user: req.user.id,
     });
-    console.log(feedback);
     res.status(201).json(feedback);
   } catch (err) {
     res.status(400).json({ error: err.message });
