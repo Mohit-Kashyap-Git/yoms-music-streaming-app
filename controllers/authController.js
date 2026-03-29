@@ -1,7 +1,14 @@
+
+// This controller handles user registration and login logic.
+// It uses bcrypt for password hashing and JWT for session authentication.
+
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
+
+// This function creates a new user account by hashing the password and saving user data.
+// It validates input, prevents duplicate email registration, and returns a JSON response.
 
 exports.register = async (req, res) => {
   const { username, email, password } = req.body;
@@ -17,6 +24,10 @@ exports.register = async (req, res) => {
     res.status(400).json({ message: 'Unable to create Account' });
   }
 };
+
+
+// This function logs in a user by checking email and password, then creates a JWT cookie.
+// It validates credentials and redirects to the dashboard if successful.
 
 exports.login = async (req, res) => {
   const { email, password } = req.body;

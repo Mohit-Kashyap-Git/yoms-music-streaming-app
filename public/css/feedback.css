@@ -1,4 +1,8 @@
 
+/* This stylesheet defines the feedback page appearance and form layout.
+It styles feedback fields, buttons, and feedback history display. */
+
+
 body{
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }

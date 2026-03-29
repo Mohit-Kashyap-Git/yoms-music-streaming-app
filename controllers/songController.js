@@ -1,9 +1,20 @@
+
+// This controller handles song-related actions such as listing, creating, editing, deleting, and playing songs.
+// It connects song routes with the Song model operations.
+
 const Song = require('../models/Song');
+
+// This function returns all songs from the database to the client.
+// It reads song records and sends them as JSON.
 
 exports.getAllSongs = async (req, res) => {
   const songs = await Song.find();
   res.json(songs);
 };
+
+
+// This function creates a new song record using uploaded audio and posted data.
+// It validates artist input and stores the song URL in the database.
 
 exports.createSong = async (req, res) => {
   try {
@@ -22,6 +33,10 @@ exports.createSong = async (req, res) => {
   }
 };
 
+
+// This function updates song metadata based on song ID and request body.
+// It returns the updated song document.
+
 exports.updateSong = async (req, res) => {
   try {
     const song = await Song.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after' });
@@ -31,6 +46,10 @@ exports.updateSong = async (req, res) => {
   }
 };
 
+
+// This function deletes a song by its ID from the database.
+// It removes the record and returns a success message.
+
 exports.deleteSong = async (req, res) => {
   try {
     await Song.findByIdAndDelete(req.params.id);
@@ -39,6 +58,10 @@ exports.deleteSong = async (req, res) => {
     res.status(400).json({ error: err.message });
   }
 };
+
+
+// This function increases the song's play count and per-user play history.
+// It records playback each time a song is played.
 
 exports.playSong = async (req, res) => {
   try {

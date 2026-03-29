@@ -1,3 +1,7 @@
+
+// This file defines playlist API routes for creating, updating, and deleting playlists.
+// It connects playlist actions with the playlistController.
+
 const express = require('express');
 const router = express.Router();
 const multer = require('multer')

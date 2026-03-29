@@ -1,3 +1,7 @@
+
+// This file defines public user-facing routes for the application.
+// It controls navigation to home, profile, feedback, and logout pages.
+
 const express = require('express');
 const router = express.Router();
 const Song = require('../models/Song');

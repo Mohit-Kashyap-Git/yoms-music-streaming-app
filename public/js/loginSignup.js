@@ -1,10 +1,15 @@
 
+// This script handles toggling between login and signup forms and validates sign-up input.
+// It sends signup requests and shows notifications for user authentication.
+
+
 const toggleCheckbox = document.getElementById('toggleForm');
 const loginForm = document.getElementById('loginForm');
 const signupForm = document.getElementById('signupForm');
 const loginText = document.getElementById('login-text');
 const signupText = document.getElementById('signup-text');
 
+// This event listener switches between login and signup form views when the toggle is changed.
 toggleCheckbox.addEventListener('change', function () {
     if (this.checked) {
         loginForm.classList.remove('active');
@@ -21,6 +26,7 @@ toggleCheckbox.addEventListener('change', function () {
 
 
 
+// This event listener validates signup passwords and sends signup data to the server.
 signupForm.addEventListener('submit', async function (e) {
     e.preventDefault();
 

@@ -1,11 +1,15 @@
+<!--
+This page presents the admin dashboard with summaries of users, songs, playlists, and feedback.
+It allows admin actions like viewing details and managing songs.
+-->
 <% title="Admin Dashboard" %>
   <% style=`<link rel="stylesheet" href="/css/admin.css">` %>
 
   <%- include('partials/navbar') %>
 
-  
-    <div class="admin-container">
+        <!-- Admin dashboard main container -->    <div class="admin-container">
       <h1>Admin Dashboard</h1>
+      <!-- Summary statistics cards for admin -->
       <div class="stats">
         <div id="usersStat" class="stat-item" data-type="users">Total Users: <span id="countUsers">
             <%= locals.totalUsers %>
@@ -18,6 +22,7 @@
           </span></div>
       </div>
 
+      <!-- Most played songs list section -->
       <section class="most-played">
         <h2>Most Played Songs (<%= locals.mostPlayedSongs.length %>)</h2>
         <ol>
@@ -60,6 +65,7 @@
         </ul>
       </section>
 
+      <!-- Recently added songs list section -->
       <section class="recent-songs">
         <h2>Recently Added Songs</h2>
         <ul id="recentSongsList">
@@ -85,6 +91,7 @@
       </section>
     </div>
 
+    <!-- Modal for admin detail views -->
     <div id="detailModal" class="modal hidden">
       <div class="modal-content">
         <button class="close-btn" id="closeModal">✕</button>
@@ -107,6 +114,7 @@
     <%- include('partials/message') %>
 
 
+    <!-- Admin page client-side script -->
     <script>
 
       const showModal = (html) => {

@@ -1,3 +1,7 @@
+
+// This file defines feedback routes for submission and review operations.
+// It connects feedback requests with the feedbackController.
+
 const express = require('express');
 const router = express.Router();
 const {submitFeedback,getAllFeedback,deleteFeedback} = require('../controllers/feedbackController');

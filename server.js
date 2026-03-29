@@ -1,4 +1,7 @@
 
+// This is the main server file for the Online Music Streaming & Playlist Management System.
+// It configures Express, middleware, view engine, routes, and MongoDB connection.
+
 const express = require('express')
 const expressLayouts = require('express-ejs-layouts')
 const mongoose = require('mongoose');

@@ -1,6 +1,14 @@
+
+// This controller manages playlist creation, update, deletion, and song assignment.
+// It handles playlist business logic using Playlist and Song models.
+
 const Playlist = require('../models/Playlist');
 const Song = require('../models/Song');
 
+
+
+// This function creates a new playlist for the authenticated user.
+// It validates selected songs and saves playlist details with an optional cover image.
 
 exports.createPlaylist = async (req, res) => {
   try {
@@ -44,6 +52,10 @@ exports.createPlaylist = async (req, res) => {
   }
 };
 
+
+// This function updates a playlist owned by the authenticated user.
+// It applies request body changes and returns the updated playlist.
+
 exports.updatePlaylist = async (req, res) => {
   try {
     const playlist = await Playlist.findOneAndUpdate(
@@ -57,6 +69,10 @@ exports.updatePlaylist = async (req, res) => {
   }
 };
 
+
+// This function deletes a playlist that belongs to the authenticated user.
+// It removes the playlist document and returns a delete confirmation.
+
 exports.deletePlaylist = async (req, res) => {
   try {
     const playlist = await Playlist.findOneAndDelete({ _id: req.params.id, owner: req.user.id });
@@ -66,6 +82,10 @@ exports.deletePlaylist = async (req, res) => {
     res.status(400).json({ error: err.message });
   }
 };
+
+
+// This function adds a selected song to a playlist by its ID.
+// It updates the playlist songs array and saves the record.
 
 exports.addSongToPlaylist = async (req, res) => {
   try {
@@ -79,6 +99,10 @@ exports.addSongToPlaylist = async (req, res) => {
     res.status(400).json({ error: err.message });
   }
 };
+
+
+// This function removes a song from a playlist by song ID.
+// It filters the playlist songs array and saves the updated playlist.
 
 exports.removeSongFromPlaylist = async (req, res) => {
   try {

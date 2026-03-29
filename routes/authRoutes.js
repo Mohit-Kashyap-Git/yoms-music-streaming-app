@@ -1,3 +1,7 @@
+
+// This file defines authentication routes for user signup and login.
+// It connects route paths to the authController functions.
+
 const express = require('express');
 const router = express.Router();
 const { register, login } = require('../controllers/authController');

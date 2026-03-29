@@ -1,3 +1,7 @@
+
+// This Mongoose model defines the Playlist schema for user playlists.
+// It stores playlist name, owner, song list, and cover photo.
+
 const mongoose = require('mongoose');
 
 const playlistSchema = new mongoose.Schema({

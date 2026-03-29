@@ -1,3 +1,7 @@
+
+// This file defines admin-only routes for dashboard and management pages.
+// It links admin requests to the adminController functions.
+
 const express = require('express');
 const router = express.Router();
 const { getStats, getUsers, getPlaylists, getSongs, updateFeedbackStatus } = require('../controllers/adminController');

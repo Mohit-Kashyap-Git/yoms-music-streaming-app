@@ -1,178 +1,191 @@
+<!--
+This page displays the user dashboard with song list, playlist cards, and audio player.
+It includes search, playlist creation modal, and playback controls.
+-->
 <% title="Dashboard" %>
 
-    <% style=`<link rel="stylesheet" href="/css/dashboard.css">` %>
+<% style=`<link rel="stylesheet" href="/css/dashboard.css">` %>
 
 
-        <div class="container flex">
+<!-- Main dashboard container -->
+<div class="container flex">
 
-            <div class="left b1">
+    <div class="left b1">
 
-                <div class="logoContainer">
-                    <div class="logo pointer" title="Your Online Music Streaming">
-                        <img class="invert" src="/svg/logo.svg" alt="logo">
-                        YOMS
-                    </div>
-                    <img class="invert pointer" id="cross" src="/svg/cross.svg" alt="cross svg">
+        <div class="logoContainer">
+            <div class="logo pointer" title="Your Online Music Streaming">
+                <img class="invert" src="/svg/logo.svg" alt="logo">
+                YOMS
+            </div>
+            <img class="invert pointer" id="cross" src="/svg/cross.svg" alt="cross svg">
 
-                </div>
+        </div>
 
-                <div class="home">
-                    <ul class="pointer">
-                        <li id="homeIcon"><img class="invert" src="/svg/home.svg" alt="home">Home</li>
-                    </ul>
-                    <ul class="pointer">
-                        <li id="searchIcon"><img class="invert" src="/svg/search.svg" alt="search">Search</li>
-                    </ul>
-                </div>
+        <!-- Sidebar navigation buttons -->
+        <div class="home">
+            <ul class="pointer">
+                <li id="homeIcon"><img class="invert" src="/svg/home.svg" alt="home">Home</li>
+            </ul>
+            <ul class="pointer">
+                <li id="searchIcon"><img class="invert" src="/svg/search.svg" alt="search">Search</li>
+            </ul>
+        </div>
 
-                <div class="searchInput" id="searchContainer">
-                    <img src="/svg/search.svg" class="invert" alt="search">
-                    <input type="text" id="searchBox" placeholder="Search songs">
-                </div>
+        <!-- Search input for filtering song list -->
+        <div class="searchInput" id="searchContainer">
+            <img src="/svg/search.svg" class="invert" alt="search">
+            <input type="text" id="searchBox" placeholder="Search songs">
+        </div>
 
-                <div class="libhead" id="curPlaylistName" title="current playlist">
-                    All Songs
-                </div>
-                <div class="songs b2">
-                    <ol>
-                       No Song added yet
-                    </ol>
-                </div>
+        <div class="libhead" id="curPlaylistName" title="current playlist">
+            All Songs
+        </div>
+        <!-- Song list area showing available songs -->
+        <div class="songs b2">
+            <ol>
+                No Song added yet
+            </ol>
+        </div>
 
+
+    </div>
+
+    <div class="right b1">
+
+        <div class="header b2">
+
+            <div class="nav">
+
+                <img class="invert pointer" id="ham" src="/svg/ham.svg" alt="ham svg">
+                <img class="invert" src="/svg/leftarrow.svg" alt="left arrow svg">
+                <img class="invert" id="rightSvg" src="/svg/rightarrow.svg" alt="right arrow svg">
 
             </div>
 
-            <div class="right b1">
-
-                <div class="header b2">
-
-                    <div class="nav">
-
-                        <img class="invert pointer" id="ham" src="/svg/ham.svg" alt="ham svg">
-                        <img class="invert" src="/svg/leftarrow.svg" alt="left arrow svg">
-                        <img class="invert" id="rightSvg" src="/svg/rightarrow.svg" alt="right arrow svg">
-
-                    </div>
-
-                    <div class="buttons">
-                        <button id="createPlaylistBtn" title="Create playlist"><img id="addPlaylist" src="/svg/plus.svg"
-                                alt="plus svg"></button>
-                        <div class="profileDropdown">
-                            <img src="/profile.jpg" alt="profile img" class="profileImg" id="profileBtn">
-                            <div class="dropdownMenu" id="dropdownMenu">
-                                <a href="./profile" class="dropdownItem">
-                                    <span>👤</span> Profile
+            <div class="buttons">
+                <button id="createPlaylistBtn" title="Create playlist"><img id="addPlaylist" src="/svg/plus.svg"
+                        alt="plus svg"></button>
+                <div class="profileDropdown">
+                    <img src="/profile.jpg" alt="profile img" class="profileImg" id="profileBtn">
+                    <div class="dropdownMenu" id="dropdownMenu">
+                        <a href="./profile" class="dropdownItem">
+                            <span>👤</span> Profile
+                        </a>
+                        <% if (locals.role==="admin" ) { %>
+                            <a href="api/admin" class="dropdownItem">
+                                <span>🖥️</span> Control Panel
+                            </a>
+                            <% } %>
+                                <a href="./feedback" class="dropdownItem">
+                                    <span>🛠</span> Feedback
                                 </a>
-                                <% if (locals.role==="admin" ) { %>
-                                    <a href="api/admin" class="dropdownItem">
-                                        <span>🖥️</span> Control Panel
-                                    </a>
-                                    <% } %>
-                                        <a href="./feedback" class="dropdownItem">
-                                            <span>🛠</span> Feedback
-                                        </a>
-                                        <a href="./logout" class="dropdownItem logout">
-                                            <span>➜]</span> Logout
-                                        </a>
-                            </div>
-                        </div>
+                                <a href="./logout" class="dropdownItem logout">
+                                    <span>➜]</span> Logout
+                                </a>
                     </div>
-
                 </div>
-
-                <div class="heading">
-                    <%= locals.user[0].toUpperCase()+locals.user.slice(1)%>'s Playlists
-                </div>
-
-                <div class="cardContainer">
-
-                    <% if (!locals.playlists.length) { %>
-                        <p>No Playlist has been created Yet</p>
-                        <% } %>
-                </div>
-
-                <div class="player">
-
-                    <div class="playerMain">
-                        <div class="songName">Play a Song</div>
-
-                        <div class="controls">
-
-                            <img id="prev" class="pointer" src="/svg/prev.svg" alt="prev svg">
-                            <img id="play" class="pointer" src="/svg/play.svg" alt="play svg">
-                            <img id="pause" class="pointer" src="/svg/pause.svg" alt="pause svg">
-                            <img id="next" class="pointer" src="/svg/next.svg" alt="next svg">
-
-                        </div>
-
-                        <div class="volCon">
-
-                            <div class="vol">
-
-                                <img id="volIcon" class="pointer" src="/svg/volIcon.svg" alt="volIcon svg">
-                                <img id="volMuteIcon" class="pointer" src="/svg/volMuteIcon.svg" alt="volMuteIcon svg">
-
-                                <input type="range" class="pointer" name="" id="songvol" max="1" min="0" step="0.01"
-                                    value="1">
-                            </div>
-                            <div class="time">00:00</div>
-                        </div>
-                        <div class="seekbar">
-                            <div class="circle"></div>
-                        </div>
-                    </div>
-
-                </div>
-
             </div>
 
+        </div>
 
-            <div id="playlistModal" class="modal">
-                <div class="modal-content">
-                    <div class="modal-head">
-                        <h2>Create New Playlist</h2>
-                        <span id="closePlaylistModal" class="close-btn">&times;</span>
+        <!-- Dashboard heading with user name -->
+        <div class="heading">
+            <%= locals.user[0].toUpperCase()+locals.user.slice(1)%>'s Playlists
+        </div>
+
+        <div class="cardContainer">
+
+            <% if (!locals.playlists.length) { %>
+                <p>No Playlist has been created Yet</p>
+                <% } %>
+        </div>
+
+        <!-- Audio player panel for current song -->
+        <div class="player">
+
+            <div class="playerMain">
+                <div class="songName">Play a Song</div>
+
+                <div class="controls">
+
+                    <img id="prev" class="pointer" src="/svg/prev.svg" alt="prev svg">
+                    <img id="play" class="pointer" src="/svg/play.svg" alt="play svg">
+                    <img id="pause" class="pointer" src="/svg/pause.svg" alt="pause svg">
+                    <img id="next" class="pointer" src="/svg/next.svg" alt="next svg">
+
+                </div>
+
+                <div class="volCon">
+
+                    <div class="vol">
+
+                        <img id="volIcon" class="pointer" src="/svg/volIcon.svg" alt="volIcon svg">
+                        <img id="volMuteIcon" class="pointer" src="/svg/volMuteIcon.svg" alt="volMuteIcon svg">
+
+                        <input type="range" class="pointer" name="" id="songvol" max="1" min="0" step="0.01"
+                            value="1">
                     </div>
-
-                    <form id="playlistForm">
-                        <div class="form-group">
-                            <label for="playlistName">Name : </label>
-                            <input type="text" id="playlistName" name="name" placeholder="Your Playlist Name"
-                                autocomplete="off" required />
-                        </div>
-                        <div class="form-group">
-                            Cover Photo :
-                            <label>
-                                <input type="radio" name="source" value="file" checked>
-                                Upload
-                            </label>
-
-                            <label>
-                                <input type="radio" name="source" value="url">
-                                URL
-                            </label>
-
-                            <div>
-                                <input type="file" id="fileField" name="imageFile" accept="image/*">
-                                <input type="url" id="urlField" name="imageUrl"
-                                    placeholder="https://example.com/coverImage.jpg" style="display: none;">
-                            </div>
-
-                        </div>
-                        <div class="form-group">
-                            Select songs
-                            <div id="songCheckboxes" class="song-list-checkboxes"></div>
-                        </div>
-                        <button type="submit">Create</button>
-                    </form>
+                    <div class="time">00:00</div>
+                </div>
+                <div class="seekbar">
+                    <div class="circle"></div>
                 </div>
             </div>
-            <%- include('partials/message') %>
-            <script>
-                
-                let songs = <%- JSON.stringify(songs) %>;
-                let playlists = <%- JSON.stringify(playlists) %>;
-                
-            </script>
 
-            <script src="/js/dashboard.js"></script>
+        </div>
+
+    </div>
+
+
+    <!-- Playlist creation modal dialog -->
+    <div id="playlistModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-head">
+                <h2>Create New Playlist</h2>
+                <span id="closePlaylistModal" class="close-btn">&times;</span>
+            </div>
+
+            <form id="playlistForm">
+                <div class="form-group">
+                    <label for="playlistName">Name : </label>
+                    <input type="text" id="playlistName" name="name" placeholder="Your Playlist Name"
+                        autocomplete="off" required />
+                </div>
+                <div class="form-group">
+                    Cover Photo :
+                    <label>
+                        <input type="radio" name="source" value="file" checked>
+                        Upload
+                    </label>
+
+                    <label>
+                        <input type="radio" name="source" value="url">
+                        URL
+                    </label>
+
+                    <div>
+                        <input type="file" id="fileField" name="imageFile" accept="image/*">
+                        <input type="url" id="urlField" name="imageUrl"
+                            placeholder="https://example.com/coverImage.jpg" style="display: none;">
+                    </div>
+
+                </div>
+                <div class="form-group">
+                    Select songs
+                    <div id="songCheckboxes" class="song-list-checkboxes"></div>
+                </div>
+                <button type="submit">Create</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/message') %>
+<script>
+
+    let songs = <%- JSON.stringify(songs) %>;
+    let playlists = <%- JSON.stringify(playlists) %>;
+
+</script>
+
+<script src="/js/dashboard.js"></script>

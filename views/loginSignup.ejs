@@ -1,3 +1,7 @@
+<!--
+This page provides the login and signup forms for user authentication.
+It shows a toggle to switch between login and registration views.
+-->
 <% title="Login & SignUp" %>
 
 <% style=`<link rel="stylesheet" href="/css/loginSignup.css">` %>
@@ -17,6 +21,7 @@
             </span>
         </div>
 
+        <!-- Login form section -->
         <form class="form login-form active" id="loginForm" method="post" action="/auth/login">
             <h2>Login</h2>
             <div class="form-group">
@@ -32,6 +37,7 @@
         </form>
 
 
+        <!-- Signup form section -->
         <form class="form signup-form" id="signupForm" method="post" action="/auth/signup">
             <h2>Sign Up</h2>
             <div class="form-group">

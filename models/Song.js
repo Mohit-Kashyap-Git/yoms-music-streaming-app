@@ -1,3 +1,7 @@
+
+// This Mongoose model defines the Song schema and playback metadata.
+// It stores song details, URL, play counts, and per-user play history.
+
 const mongoose = require('mongoose');
 
 const songSchema = new mongoose.Schema({

@@ -1,3 +1,7 @@
+
+// This Mongoose model defines the User schema for the application.
+// It stores user credentials, role, and registration time.
+
 const mongoose = require('mongoose');
 
 const userSchema = new mongoose.Schema({

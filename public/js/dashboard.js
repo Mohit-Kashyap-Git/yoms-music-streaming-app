@@ -1,13 +1,19 @@
 
+// This script manages the dashboard audio player, playlist selection, search, and playlist creation modal.
+// It controls client-side behavior for song playback and UI interactions.
+
+
 let audio = new Audio();
-curSongs = (songs) || [];
+let curSongs = (songs) || [];
 playlists = (playlists) || [];
+let curPlaylist = [];
 let currentIndex = 0;
 
 audio.addEventListener('play', () => {
     document.querySelector('.player').classList.add('active');
 });
 
+// This helper function converts seconds into a MM:SS time string for display.
 function formatTime(seconds) {
     if (isNaN(seconds)) return '00:00';
     const m = Math.floor(seconds / 60).toString().padStart(2, '0');
@@ -21,6 +27,7 @@ document.getElementById("homeIcon").addEventListener("click", () => {
     searchBox.value = '';
 })
 
+// This function fills the song list UI with song items and attaches click handlers.
 function populateList(filteredSongs) {
     const listData = filteredSongs || songs;
     curSongs = listData;
@@ -36,7 +43,8 @@ function populateList(filteredSongs) {
         li.textContent = song.title;
         li.dataset.index = idx;
         li.addEventListener('click', () => {
-            currentIndex = curSongs.indexOf(song);
+            curPlaylist = listData;
+            currentIndex = curPlaylist.indexOf(song);
             loadCurrent();
             playAudio();
         });
@@ -44,14 +52,18 @@ function populateList(filteredSongs) {
     });
 }
 
+// This function loads the currently selected song and updates the player state.
 async function loadCurrent() {
-    const s = curSongs[currentIndex];
+    const s = curPlaylist[currentIndex];
     if (!s) return;
     audio.src = s.url;
     const currentSongName = `${s.title.split(" ").length > 7 ? s.title.split(" ").slice(0, 7).join(" ") + "…" : s.title}`;
     const artistName = s.artist && s.artist !== "Unknown" ? ` – ${s.artist.slice(0, 12) + (s.artist.length > 12 ? "…" : "")}` : '';
 
-    document.querySelector('.songName').textContent = `${currentSongName}${artistName}`;
+    let songName = document.querySelector('.songName')
+    songName.textContent = `${currentSongName}${artistName}`;
+
+
     try {
         const res = await fetch(`/api/songs/play/${s._id}`, {
             method: 'POST'
@@ -64,18 +76,21 @@ async function loadCurrent() {
     }
 }
 
+// This function starts audio playback and updates the play/pause button state.
 function playAudio() {
     audio.play().catch((e) => console.error('play error', e));
     document.getElementById('play').style.display = 'none';
     document.getElementById('pause').style.display = 'inline';
 }
 
+// This function pauses audio playback and updates the play/pause button state.
 function pauseAudio() {
     audio.pause();
     document.getElementById('pause').style.display = 'none';
     document.getElementById('play').style.display = 'inline';
 }
 
+// This function moves to the previous song in the current playlist if available.
 function prevTrack() {
     if (currentIndex > 0) {
         currentIndex -= 1;
@@ -84,8 +99,10 @@ function prevTrack() {
     }
 }
 
+
+// This function advances to the next song in the current playlist.
 function nextTrack() {
-    if (currentIndex < curSongs.length - 1) {
+    if (currentIndex < curPlaylist.length - 1) {
         currentIndex += 1;
         loadCurrent();
         playAudio();
@@ -220,6 +237,7 @@ const closePlaylistModal = document.getElementById('closePlaylistModal');
 const playlistForm = document.getElementById('playlistForm');
 const songCheckboxes = document.getElementById('songCheckboxes');
 
+// This function opens the playlist creation modal and populates song checkboxes.
 function openPlaylistModal() {
     songCheckboxes.innerHTML = '';
     songs.forEach((s, idx) => {
@@ -236,6 +254,7 @@ function openPlaylistModal() {
 
 }
 
+// This function closes the playlist modal and resets the form fields.
 function closePlaylistModalFunc() {
     playlistModal.classList.remove("active")
     playlistForm.reset();
@@ -247,6 +266,8 @@ window.addEventListener('click', (e) => {
     if (e.target === playlistModal) closePlaylistModalFunc();
 });
 
+// This event listener submits a new playlist to the server using form data.
+// It validates playlist name and selected songs before sending the create request.
 playlistForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const formData = new FormData(playlistForm);
@@ -303,6 +324,8 @@ playlistForm.addEventListener('submit', async (e) => {
 const curPlaylistName = document.getElementById("curPlaylistName");
 
 
+// This function displays user playlists as cards in the dashboard.
+// It creates clickable cards for each playlist in the UI.
 function populatePlaylists() {
     if (playlists.length) {
         const container = document.querySelector('.cardContainer');

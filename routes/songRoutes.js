@@ -1,3 +1,7 @@
+
+// This file defines routes for song management and playback APIs.
+// It connects song operations with the songController.
+
 const express = require('express');
 const router = express.Router();
 const multer = require('multer')
